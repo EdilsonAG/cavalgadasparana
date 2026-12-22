@@ -16,7 +16,8 @@ services:
     restart: unless-stopped
     mem_limit: 512m
     environment:
-      BANCO_URL: jdbc:postgresql://db:5432/cavalgadasparana
+      SPRING_PROFILES_ACTIVE: prd
+      BANCO_URL:jdbc:postgresql://db:5432/cavalgadasparana
       BANCO_USUARIO: cavalgadas
       BANCO_SENHA: ${BANCO_SENHA}
     depends_on: [db]
