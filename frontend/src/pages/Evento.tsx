@@ -35,7 +35,7 @@ export default function Evento() {
       <Link to="/agenda" className="voltar">← Agenda</Link>
       <img src={evento.imagemUrl ?? ''} alt={evento.titulo} className="evento-foto" />
 
-      <div className="evento-colunas">
+      <div className="evento-colunas aparecer">
         <div className="evento-texto">
           <h1>{evento.titulo}</h1>
           <p>{evento.descricao}</p>
