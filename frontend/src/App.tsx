@@ -36,10 +36,15 @@ export default function App() {
     }
   }, [])
 
+  // O router não volta ao topo sozinho ao trocar de página.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
       <Cabecalho />
-      <main className={pathname === '/' ? undefined : 'interna'}>
+      <main>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/agenda" element={<Agenda />} />

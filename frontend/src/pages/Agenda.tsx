@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
 import { listarEventos } from '../services/api'
 import type { Evento } from '../types'
+
+const foto = 'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=1600'
 
 export default function Agenda() {
   const [eventos, setEventos] = useState<Evento[]>([])
@@ -17,30 +20,46 @@ export default function Agenda() {
   const cidades = [...new Set(eventos.map((e) => e.cidade))]
   const eventosFiltrados = cidade ? eventos.filter((e) => e.cidade === cidade) : eventos
 
+  // A lista já vem ordenada por data, então os meses saem em ordem.
+  const meses: { titulo: string; eventos: Evento[] }[] = []
+  for (const evento of eventosFiltrados) {
+    const data = new Date(evento.data + 'T00:00:00')
+    const titulo = `${data.toLocaleDateString('pt-BR', { month: 'long' })} ${data.getFullYear()}`
+    const mes = meses.find((m) => m.titulo === titulo)
+    if (mes) mes.eventos.push(evento)
+    else meses.push({ titulo, eventos: [evento] })
+  }
+
   return (
-    <div className="conteudo">
-      <div className="pagina-titulo">
-        <h1>Agenda</h1>
-      </div>
+    <>
+      <CabecalhoPagina foto={foto} titulo="Agenda" subtitulo="Próximas saídas" />
 
-      <div className="filtros">
-        <button className={cidade === '' ? 'filtro ativo' : 'filtro'} onClick={() => setCidade('')}>
-          Todas
-        </button>
-        {cidades.map((nome) => (
-          <button key={nome} className={cidade === nome ? 'filtro ativo' : 'filtro'} onClick={() => setCidade(nome)}>
-            {nome}
+      <div className="conteudo conteudo-pagina fim-pagina">
+        <div className="filtros">
+          <button className={cidade === '' ? 'filtro ativo' : 'filtro'} onClick={() => setCidade('')}>
+            Todas
           </button>
-        ))}
-      </div>
+          {cidades.map((nome) => (
+            <button key={nome} className={cidade === nome ? 'filtro ativo' : 'filtro'} onClick={() => setCidade(nome)}>
+              {nome}
+            </button>
+          ))}
+        </div>
 
-      {erro && <p className="erro">{erro}</p>}
-      {!erro && eventosFiltrados.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
-      <div className="grade aparecer">
-        {eventosFiltrados.map((evento) => (
-          <CartaoEvento key={evento.id} evento={evento} />
+        {erro && <p className="erro">{erro}</p>}
+        {!erro && eventosFiltrados.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
+
+        {meses.map((mes) => (
+          <section key={mes.titulo} className="mes aparecer">
+            <h2 className="mes-titulo">{mes.titulo}</h2>
+            <div className="grade">
+              {mes.eventos.map((evento) => (
+                <CartaoEvento key={evento.id} evento={evento} />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
-    </div>
+    </>
   )
 }
