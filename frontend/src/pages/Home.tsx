@@ -91,7 +91,7 @@ export default function Home() {
         </section>
       </div>
 
-      <section className="conteudo secao aparecer">
+      <section className="conteudo secao galeria-secao aparecer">
         <div className="secao-titulo">
           <h2>Pelo caminho</h2>
         </div>
