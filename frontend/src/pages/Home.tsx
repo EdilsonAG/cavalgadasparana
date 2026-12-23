@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartaoEvento from '../components/CartaoEvento'
 import { listarEventos } from '../services/api'
-import { EMAIL_CONTATO, INSTAGRAM, WHATSAPP_NUMERO } from '../config'
+import { WHATSAPP_NUMERO } from '../config'
 import type { Evento } from '../types'
 
 // Imagens de exemplo; troque pelas fotos reais.
 const fotos = [
-  'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=600',
-  'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=600',
-  'https://images.unsplash.com/photo-1598974357801-cbca100e65d3?w=600',
-  'https://images.unsplash.com/photo-1511994298241-608e28f14fde?w=600',
-  'https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=600',
-  'https://images.unsplash.com/photo-1566251037378-5e04e3becdd8?w=600',
+  'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=900',
+  'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=900',
+  'https://images.unsplash.com/photo-1598974357801-cbca100e65d3?w=900',
+  'https://images.unsplash.com/photo-1511994298241-608e28f14fde?w=900',
+  'https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=900',
+  'https://images.unsplash.com/photo-1566251037378-5e04e3becdd8?w=900',
 ]
 
 export default function Home() {
@@ -27,16 +27,37 @@ export default function Home() {
 
   return (
     <>
-      <section className="destaque">
-        <h1>Cavalgadas Paraná</h1>
-        <p>Trilhas, campos e boa prosa: viva o Paraná a cavalo.</p>
-        <Link to="/agenda" className="botao">Ver agenda</Link>
-      </section>
+      <div className="conteudo hero">
+        <div>
+          <h1>Cavalgadas pelo interior do Paraná.</h1>
+          <p>
+            Saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.
+          </p>
+          <div className="hero-botoes">
+            <Link to="/agenda" className="botao botao-laranja">Próximas datas</Link>
+            <a href={`https://wa.me/${WHATSAPP_NUMERO}`} className="botao botao-borda" target="_blank" rel="noreferrer">
+              Fale no WhatsApp
+            </a>
+          </div>
+        </div>
+        <img src={fotos[0]} alt="Cavaleiros em trilha no interior do Paraná" />
+      </div>
 
-      <section className="secao">
-        <h2>Próximas cavalgadas</h2>
+      <div className="numeros">
+        <div className="conteudo numeros-grade">
+          <div><p className="numero">+40</p><p className="numero-nome">cavalgadas</p></div>
+          <div><p className="numero">12</p><p className="numero-nome">cidades</p></div>
+          <div><p className="numero">+1.500</p><p className="numero-nome">cavaleiros</p></div>
+        </div>
+      </div>
+
+      <section className="conteudo secao">
+        <div className="secao-titulo">
+          <h2>Próximas cavalgadas</h2>
+          <Link to="/agenda" className="link-seta">Ver tudo</Link>
+        </div>
         {erro && <p className="erro">{erro}</p>}
-        {!erro && eventos.length === 0 && <p>Nenhuma cavalgada marcada por enquanto.</p>}
+        {!erro && eventos.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
         <div className="grade">
           {eventos.map((evento) => (
             <CartaoEvento key={evento.id} evento={evento} />
@@ -44,29 +65,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="secao secao-clara" id="sobre">
-        <h2>Sobre</h2>
-        <p>
-          A Cavalgadas Paraná organiza passeios a cavalo e cavalgadas pelas serras, campos e fazendas do
-          estado. Cada saída tem guias experientes, cavalos mansos e um clima de festa: café tropeiro,
-          churrasco e muita conversa na volta. Serve para quem nunca montou e para quem já é do ramo.
-        </p>
+      <section className="conteudo secao sobre" id="sobre">
+        <div>
+          <h2>Gente do campo, estrada de terra.</h2>
+          <p>
+            A gente cavalga pelas serras, campos e fazendas do Paraná. Cada saída tem guia que conhece o
+            caminho, cavalo bem tratado e parada para o café tropeiro.
+          </p>
+          <p>Quem nunca montou vem sem medo. Quem já é do ramo também é bem-vindo.</p>
+        </div>
+        <div className="sobre-fotos">
+          <img src={fotos[1]} alt="Cavalo no campo" className="foto-grande" />
+          <img src={fotos[2]} alt="Cavaleiro na estrada" className="foto-pequena" />
+        </div>
       </section>
 
-      <section className="secao">
-        <h2>Galeria</h2>
+      <section className="conteudo secao">
+        <div className="secao-titulo">
+          <h2>Pelo caminho</h2>
+        </div>
         <div className="galeria">
           {fotos.map((foto) => (
             <img key={foto} src={foto} alt="Cavalgada no Paraná" loading="lazy" />
           ))}
         </div>
-      </section>
-
-      <section className="secao secao-clara" id="contato">
-        <h2>Contato</h2>
-        <p>📱 WhatsApp: <a href={`https://wa.me/${WHATSAPP_NUMERO}`}>{WHATSAPP_NUMERO}</a></p>
-        <p>✉️ E-mail: <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a></p>
-        <p>📷 Instagram: {INSTAGRAM}</p>
       </section>
     </>
   )

@@ -6,6 +6,7 @@ import type { Evento } from '../types'
 export default function Agenda() {
   const [eventos, setEventos] = useState<Evento[]>([])
   const [erro, setErro] = useState('')
+  const [cidade, setCidade] = useState('')
 
   useEffect(() => {
     listarEventos()
@@ -13,16 +14,33 @@ export default function Agenda() {
       .catch((e: Error) => setErro(e.message))
   }, [])
 
+  const cidades = [...new Set(eventos.map((e) => e.cidade))]
+  const eventosFiltrados = cidade ? eventos.filter((e) => e.cidade === cidade) : eventos
+
   return (
-    <section className="secao">
-      <h2>Agenda</h2>
+    <div className="conteudo">
+      <div className="pagina-titulo">
+        <h1>Agenda</h1>
+      </div>
+
+      <div className="filtros">
+        <button className={cidade === '' ? 'filtro ativo' : 'filtro'} onClick={() => setCidade('')}>
+          Todas
+        </button>
+        {cidades.map((nome) => (
+          <button key={nome} className={cidade === nome ? 'filtro ativo' : 'filtro'} onClick={() => setCidade(nome)}>
+            {nome}
+          </button>
+        ))}
+      </div>
+
       {erro && <p className="erro">{erro}</p>}
-      {!erro && eventos.length === 0 && <p>Nenhuma cavalgada marcada por enquanto.</p>}
-      <div className="grade">
-        {eventos.map((evento) => (
+      {!erro && eventosFiltrados.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
+      <div className="grade secao">
+        {eventosFiltrados.map((evento) => (
           <CartaoEvento key={evento.id} evento={evento} />
         ))}
       </div>
-    </section>
+    </div>
   )
 }
