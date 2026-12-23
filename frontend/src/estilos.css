@@ -13,6 +13,9 @@
   /* margem lateral e espaço entre seções */
   --margem: 20px;
   --espaco: 64px;
+
+  /* enquadramento da foto do hero no celular (ajuste aqui até ter a foto vertical) */
+  --hero-posicao: 70% center;
 }
 
 * { box-sizing: border-box; }
@@ -41,8 +44,10 @@ h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
 h2 { font-size: clamp(2rem, 5vw, 3.25rem); }
 p { margin: 0; }
 
-/* O .conteudo dá a margem lateral; o .secao só mexe no espaço de cima (nunca no padding lateral). */
+/* O .conteudo dá a margem lateral; as classes abaixo só mexem no padding de cima ou de baixo. */
 .conteudo { max-width: 1200px; margin: 0 auto; padding: 0 var(--margem); }
+.conteudo-pagina { padding-top: 32px; }
+.fim-pagina { padding-bottom: var(--espaco); }
 .secao { padding-top: var(--espaco); }
 .secao-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 32px; }
 .link-seta { flex-shrink: 0; white-space: nowrap; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--texto); transition: color 0.15s, border-color 0.15s; }
@@ -79,7 +84,7 @@ p { margin: 0; }
 .botao-branco:hover { background: var(--fundo-alt); }
 .botao:disabled { background: var(--borda); color: var(--texto-suave); cursor: not-allowed; }
 
-/* Cabeçalho: fixo, transparente sobre o hero e com fundo depois de rolar */
+/* Cabeçalho: fixo, transparente sobre a foto e com fundo depois de rolar */
 .cabecalho { position: fixed; top: 0; left: 0; right: 0; z-index: 10; color: var(--fundo); transition: background 0.2s; }
 .cabecalho.com-fundo {
   background: color-mix(in srgb, var(--marrom) 85%, transparent);
@@ -105,13 +110,13 @@ p { margin: 0; }
 .menu a { text-decoration: none; transition: color 0.15s; }
 .menu a:not(.botao):hover { color: var(--destaque); }
 
-/* Nas páginas sem hero, o conteúdo começa abaixo do cabeçalho fixo */
-.interna { padding-top: 72px; }
-
-/* Hero em tela cheia */
-.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; color: var(--fundo); }
+/* Hero, faixa das páginas internas e chamada final: foto, degradê embaixo e texto creme */
+.hero, .faixa-foto, .chamada { position: relative; display: flex; align-items: flex-end; color: var(--fundo); }
+.hero { min-height: 100vh; min-height: 100svh; }
+.faixa-foto { min-height: 60vh; min-height: 60svh; background: var(--marrom); }
+.chamada { min-height: 420px; margin-top: var(--espaco); }
 .hero-foto { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.hero::after {
+.hero::after, .faixa-foto::after, .chamada::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -123,13 +128,18 @@ p { margin: 0; }
 .hero .botao-borda { border-color: var(--fundo); color: var(--fundo); }
 .hero .botao-borda:hover { background: var(--fundo); color: var(--texto); }
 
+.faixa-foto h1 { font-size: clamp(2.25rem, 6vw, 3.75rem); }
+.faixa-foto .hero-texto { padding-bottom: 32px; }
+.faixa-foto .hero-texto p { margin: 12px 0 0; }
+.chamada h2 { font-size: clamp(2.5rem, 7vw, 4.5rem); margin-bottom: 24px; }
+
 /* Bento */
-.bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.bento-grande { position: relative; grid-column: span 2; min-height: 260px; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; color: var(--fundo); }
+.bento { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 140px; gap: 12px; }
+.bento-grande { position: relative; grid-column: span 2; grid-row: span 2; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; color: var(--fundo); }
 .bento-grande img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .bento-grande::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--texto) 85%, transparent) 0%, transparent 60%); }
 .bento-grande p { position: relative; z-index: 1; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; max-width: 360px; }
-.bento-bloco { background: var(--fundo-alt); border-radius: 16px; padding: 24px; min-height: 140px; display: flex; flex-direction: column; justify-content: space-between; }
+.bento-bloco { background: var(--fundo-alt); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
 .bento-bloco:last-child { grid-column: span 2; }
 .numero { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 .numero-nome { color: var(--texto-suave); font-size: 0.875rem; }
@@ -137,7 +147,7 @@ p { margin: 0; }
 /* Cards */
 .grade { display: grid; grid-template-columns: 1fr; gap: 32px 24px; }
 .cartao { text-decoration: none; display: block; }
-.cartao-foto { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--fundo-alt); }
+.cartao-foto { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--fundo-alt); }
 .cartao-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
 .cartao:hover .cartao-foto img { transform: scale(1.03); }
 .cartao-data {
@@ -157,18 +167,18 @@ p { margin: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: var(--fundo-alt); border-radius: 999px; padding: 4px 12px; font-size: 0.8125rem; font-weight: 500; }
 
-.selo { display: inline-block; background: var(--borda); color: var(--texto-suave); border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.selo { display: inline-block; background: var(--borda); color: var(--texto-suave); border-radius: 999px; padding: 4px 12px; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .selo-aberto { background: var(--verde); color: var(--superficie); }
 .cartao .selo { position: absolute; top: 12px; right: 12px; }
 
-/* Sobre */
-.sobre { display: grid; gap: 40px; align-items: center; }
+/* Sobre: no celular, uma foto larga acima do texto */
+.sobre { display: grid; gap: 32px; align-items: center; }
 .sobre p { margin-top: 24px; font-size: 1.125rem; color: var(--texto-suave); max-width: 520px; }
 .sobre p + p { margin-top: 16px; }
-.sobre-fotos { position: relative; padding-bottom: 20%; }
+.sobre-fotos { order: -1; }
 .sobre-fotos img { border-radius: 16px; object-fit: cover; }
-.sobre-fotos .foto-grande { width: 80%; margin-left: auto; aspect-ratio: 4 / 5; }
-.sobre-fotos .foto-pequena { position: absolute; left: 0; bottom: 0; width: 50%; aspect-ratio: 1; border: 6px solid var(--fundo-alt); }
+.sobre-fotos .foto-grande { width: 100%; aspect-ratio: 4 / 3; }
+.sobre-fotos .foto-pequena { display: none; }
 
 /* Galeria */
 .galeria { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; gap: 12px; }
@@ -176,9 +186,18 @@ p { margin: 0; }
 .galeria img:nth-child(1) { grid-row: span 2; }
 
 /* Agenda */
-.pagina-titulo { padding: 48px 0 32px; }
-.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+.filtros {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--margem) * -1) 40px;
+  padding: 0 var(--margem);
+}
+.filtros::-webkit-scrollbar { display: none; }
 .filtro {
+  flex-shrink: 0;
+  white-space: nowrap;
   border: 1px solid var(--borda);
   background: var(--superficie);
   color: var(--texto);
@@ -189,24 +208,30 @@ p { margin: 0; }
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.filtro:hover { border-color: var(--destaque); }
 .filtro.ativo { background: var(--marrom); color: var(--fundo); border-color: var(--marrom); }
+@media (hover: hover) {
+  .filtro:not(.ativo):hover { background: var(--fundo-alt); }
+}
+.mes + .mes { margin-top: 48px; }
+.mes-titulo { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-suave); margin-bottom: 16px; }
 
 /* Evento */
-.voltar { display: inline-block; margin: 32px 0 20px; color: var(--texto-suave); text-decoration: none; transition: color 0.15s; }
+.voltar { display: inline-block; color: var(--texto-suave); text-decoration: none; transition: color 0.15s; }
 .voltar:hover { color: var(--destaque); }
-.evento-foto { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; }
-.evento-colunas { display: grid; gap: 32px; padding-top: 40px; align-items: start; }
-.evento-texto p { margin-top: 20px; font-size: 1.125rem; color: var(--texto-suave); max-width: 640px; }
+.chips-evento { padding-top: 24px; }
+.evento-colunas { display: grid; gap: 32px; padding-top: 32px; align-items: start; }
+.evento-texto p { font-size: 1.125rem; color: var(--texto-suave); max-width: 640px; }
 .evento-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 24px; }
-.evento-card dl { margin: 20px 0 24px; }
+.evento-card dl { margin: 0 0 24px; }
 .evento-card dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--borda); }
+.evento-card dl div:first-child { padding-top: 0; }
 .evento-card dt { color: var(--texto-suave); }
 .evento-card dd { margin: 0; font-weight: 500; text-align: right; }
 .evento-card .botao { display: block; width: 100%; }
+.compra-preco { display: none; }
 
 /* Rodapé */
-.rodape { background: var(--marrom); color: var(--fundo); padding: 64px 0 32px; margin-top: var(--espaco); }
+.rodape { background: var(--marrom); color: var(--fundo); padding: 64px 0 96px; }
 .rodape-grade { display: grid; gap: 32px; }
 .rodape h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
 .rodape ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -233,7 +258,12 @@ p { margin: 0; }
 }
 .whatsapp-flutuante:hover { background: var(--destaque); }
 
-/* Celular: carrossel horizontal com scroll-snap */
+/* Foto do hero no celular */
+@media (max-width: 768px) {
+  .hero .hero-foto { object-position: var(--hero-posicao); }
+}
+
+/* Celular: carrossel horizontal com scroll-snap (eventos e galeria) */
 @media (max-width: 699px) {
   .carrossel {
     display: flex;
@@ -247,6 +277,27 @@ p { margin: 0; }
   }
   .carrossel::-webkit-scrollbar { display: none; }
   .carrossel .cartao { flex: 0 0 85%; scroll-snap-align: start; }
+  .carrossel > img { flex: 0 0 85%; height: 240px; scroll-snap-align: start; }
+}
+
+/* Celular e tablet: o card de compra vira uma barra fixa no rodapé da tela */
+@media (max-width: 899px) {
+  .evento-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    padding: 12px var(--margem);
+  }
+  .evento-card dl { display: none; }
+  .compra { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .compra-preco { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
+  .evento-card .botao { display: inline-block; width: auto; padding: 12px 24px; }
+  .fim-evento { padding-bottom: calc(var(--espaco) + 72px); }
+  .whatsapp-flutuante.esconder-no-celular { display: none; }
 }
 
 /* Tablet */
@@ -260,13 +311,18 @@ p { margin: 0; }
 
   .menu-botao { display: none; }
   .menu { display: flex; position: static; flex-direction: row; align-items: center; gap: 32px; padding: 0; border: 0; background: none; }
+  .faixa-foto { min-height: 50vh; }
+  .faixa-foto .hero-texto { padding-bottom: 48px; }
   .hero-texto { padding-bottom: 80px; }
+  .chamada { min-height: 520px; }
   .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; }
-  .bento-grande { grid-column: span 2; grid-row: span 2; min-height: 0; }
-  .bento-bloco { min-height: 0; }
   .bento-bloco:last-child { grid-column: span 2; }
+  .cartao-foto { aspect-ratio: 4 / 3; }
   .grade { grid-template-columns: repeat(3, 1fr); }
   .sobre { grid-template-columns: 1fr 1fr; gap: 80px; }
+  .sobre-fotos { order: 0; position: relative; padding-bottom: 20%; }
+  .sobre-fotos .foto-grande { width: 80%; margin-left: auto; aspect-ratio: 4 / 5; }
+  .sobre-fotos .foto-pequena { display: block; position: absolute; left: 0; bottom: 0; width: 50%; aspect-ratio: 1; border: 6px solid var(--fundo-alt); }
   .galeria { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 200px; }
   .galeria img:nth-child(1) { grid-column: span 2; }
   .galeria img:nth-child(2) { grid-column: span 2; }

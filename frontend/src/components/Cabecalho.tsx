@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 export default function Cabecalho() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [rolou, setRolou] = useState(false)
-  const { pathname } = useLocation()
 
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 40)
@@ -13,8 +12,8 @@ export default function Cabecalho() {
     return () => window.removeEventListener('scroll', aoRolar)
   }, [])
 
-  // Só a home tem hero com foto; nas outras páginas o cabeçalho já nasce com fundo.
-  const comFundo = rolou || menuAberto || pathname !== '/'
+  // Toda página começa com uma foto grande, então o cabeçalho nasce transparente.
+  const comFundo = rolou || menuAberto
 
   return (
     <header className={comFundo ? 'cabecalho com-fundo' : 'cabecalho'}>
