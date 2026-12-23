@@ -315,6 +315,7 @@ p { margin: 0; }
   .faixa-foto .hero-texto { padding-bottom: 48px; }
   .hero-texto { padding-bottom: 80px; }
   .chamada { min-height: 520px; }
+  .chamada .hero-foto { object-position: center 20%; } /* sobe a foto para mostrar o olho do cavalo; menor % = mais alto */
   .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; }
   .bento-bloco:last-child { grid-column: span 2; }
   .cartao-foto { aspect-ratio: 4 / 3; }
