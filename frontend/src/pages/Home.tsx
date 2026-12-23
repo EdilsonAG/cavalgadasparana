@@ -7,7 +7,7 @@ import type { Evento } from '../types'
 
 // Imagens de exemplo; troque pelas fotos reais.
 const fotos = [
-  'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=900',
+  'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=1600',
   'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=900',
   'https://images.unsplash.com/photo-1598974357801-cbca100e65d3?w=900',
 ]
@@ -24,12 +24,11 @@ export default function Home() {
 
   return (
     <>
-      <div className="conteudo hero">
-        <div>
+      <section className="hero">
+        <img src={fotos[0]} alt="Cavaleiros em trilha no interior do Paraná" className="hero-foto" />
+        <div className="conteudo hero-texto aparecer">
           <h1>Cavalgadas pelo interior do Paraná.</h1>
-          <p>
-            Saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.
-          </p>
+          <p>Saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.</p>
           <div className="hero-botoes">
             <Link to="/agenda" className="botao botao-laranja">Próximas datas</Link>
             <a href={`https://wa.me/${WHATSAPP_NUMERO}`} className="botao botao-borda" target="_blank" rel="noreferrer">
@@ -37,25 +36,28 @@ export default function Home() {
             </a>
           </div>
         </div>
-        <img src={fotos[0]} alt="Cavaleiros em trilha no interior do Paraná" />
-      </div>
+      </section>
 
-      <div className="faixa-alt">
-        <div className="conteudo numeros-grade">
-          <div><p className="numero">+40</p><p className="numero-nome">cavalgadas</p></div>
-          <div><p className="numero">12</p><p className="numero-nome">cidades</p></div>
-          <div><p className="numero">+1.500</p><p className="numero-nome">cavaleiros</p></div>
+      <section className="conteudo secao aparecer">
+        <div className="bento">
+          <div className="bento-grande">
+            <img src={fotos[1]} alt="Cavalo manso no campo" />
+            <p>Cavalo manso para quem nunca montou</p>
+          </div>
+          <div className="bento-bloco"><p className="numero">+40</p><p className="numero-nome">cavalgadas</p></div>
+          <div className="bento-bloco"><p className="numero">12</p><p className="numero-nome">cidades</p></div>
+          <div className="bento-bloco"><p className="numero">+1.500</p><p className="numero-nome">cavaleiros</p></div>
         </div>
-      </div>
+      </section>
 
-      <section className="conteudo secao">
+      <section className="conteudo secao aparecer">
         <div className="secao-titulo">
           <h2>Próximas cavalgadas</h2>
           <Link to="/agenda" className="link-seta">Ver tudo</Link>
         </div>
         {erro && <p className="erro">{erro}</p>}
         {!erro && eventos.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
-        <div className="grade">
+        <div className="grade carrossel">
           {eventos.map((evento) => (
             <CartaoEvento key={evento.id} evento={evento} />
           ))}
@@ -63,7 +65,7 @@ export default function Home() {
       </section>
 
       <div className="faixa-alt">
-        <section className="conteudo secao sobre" id="sobre">
+        <section className="conteudo secao sobre aparecer" id="sobre">
           <div>
             <h2>Gente do campo, estrada de terra.</h2>
             <p>
@@ -79,7 +81,7 @@ export default function Home() {
         </section>
       </div>
 
-      <section className="conteudo secao">
+      <section className="conteudo secao aparecer">
         <div className="secao-titulo">
           <h2>Pelo caminho</h2>
         </div>

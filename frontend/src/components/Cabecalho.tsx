@@ -1,11 +1,23 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
 export default function Cabecalho() {
   const [menuAberto, setMenuAberto] = useState(false)
+  const [rolou, setRolou] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const aoRolar = () => setRolou(window.scrollY > 40)
+    aoRolar()
+    window.addEventListener('scroll', aoRolar)
+    return () => window.removeEventListener('scroll', aoRolar)
+  }, [])
+
+  // Só a home tem hero com foto; nas outras páginas o cabeçalho já nasce com fundo.
+  const comFundo = rolou || menuAberto || pathname !== '/'
 
   return (
-    <header className="cabecalho">
+    <header className={comFundo ? 'cabecalho com-fundo' : 'cabecalho'}>
       <div className="conteudo cabecalho-linha">
         <Link to="/" className="logo">Cavalgadas Paraná</Link>
 

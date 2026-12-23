@@ -36,7 +36,7 @@ export default function Agenda() {
 
       {erro && <p className="erro">{erro}</p>}
       {!erro && eventosFiltrados.length === 0 && <p className="aviso">Nenhuma cavalgada marcada por enquanto.</p>}
-      <div className="grade secao">
+      <div className="grade aparecer">
         {eventosFiltrados.map((evento) => (
           <CartaoEvento key={evento.id} evento={evento} />
         ))}

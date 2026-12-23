@@ -18,8 +18,11 @@ export default function CartaoEvento({ evento }: { evento: Evento }) {
         {evento.status !== 'ABERTO' && <span className="selo">{evento.status}</span>}
       </div>
       <h3>{evento.titulo}</h3>
-      <p className="cartao-info">{evento.cidade}</p>
-      <p className="cartao-preco">{preco}</p>
+      <div className="chips">
+        <span className="chip">{evento.cidade}</span>
+        <span className="chip">{evento.horario.slice(0, 5)}</span>
+        <span className="chip">{preco}</span>
+      </div>
     </Link>
   )
 }
