@@ -43,7 +43,7 @@ export default function Home() {
         <img src={fotos[0]} alt="Cavaleiros em trilha no interior do Paraná" />
       </div>
 
-      <div className="numeros">
+      <div className="faixa-alt">
         <div className="conteudo numeros-grade">
           <div><p className="numero">+40</p><p className="numero-nome">cavalgadas</p></div>
           <div><p className="numero">12</p><p className="numero-nome">cidades</p></div>
@@ -65,20 +65,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="conteudo secao sobre" id="sobre">
-        <div>
-          <h2>Gente do campo, estrada de terra.</h2>
-          <p>
-            A gente cavalga pelas serras, campos e fazendas do Paraná. Cada saída tem guia que conhece o
-            caminho, cavalo bem tratado e parada para o café tropeiro.
-          </p>
-          <p>Quem nunca montou vem sem medo. Quem já é do ramo também é bem-vindo.</p>
-        </div>
-        <div className="sobre-fotos">
-          <img src={fotos[1]} alt="Cavalo no campo" className="foto-grande" />
-          <img src={fotos[2]} alt="Cavaleiro na estrada" className="foto-pequena" />
-        </div>
-      </section>
+      <div className="faixa-alt">
+        <section className="conteudo secao sobre" id="sobre">
+          <div>
+            <h2>Gente do campo, estrada de terra.</h2>
+            <p>
+              A gente cavalga pelas serras, campos e fazendas do Paraná. Cada saída tem guia que conhece o
+              caminho, cavalo bem tratado e parada para o café tropeiro.
+            </p>
+            <p>Quem nunca montou vem sem medo. Quem já é do ramo também é bem-vindo.</p>
+          </div>
+          <div className="sobre-fotos">
+            <img src={fotos[1]} alt="Cavalo no campo" className="foto-grande" />
+            <img src={fotos[2]} alt="Cavaleiro na estrada" className="foto-pequena" />
+          </div>
+        </section>
+      </div>
 
       <section className="conteudo secao">
         <div className="secao-titulo">

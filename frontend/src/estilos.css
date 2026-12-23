@@ -93,7 +93,7 @@ p { margin: 0; }
 .hero img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
 
 /* Números */
-.numeros { background: var(--fundo-alt); }
+.faixa-alt { background: var(--fundo-alt); }
 .numeros-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 32px 20px; }
 .numero { font-size: clamp(1.75rem, 6vw, 3.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 .numero-nome { color: var(--texto-suave); margin-top: 8px; font-size: 0.875rem; }
@@ -125,8 +125,8 @@ p { margin: 0; }
 .selo-aberto { background: var(--verde); color: var(--superficie); }
 .cartao .selo { position: absolute; top: 12px; right: 12px; }
 
-/* Sobre (fundo alternado em largura total, sem mudar o HTML) */
-.sobre { background: var(--fundo-alt); box-shadow: 0 0 0 100vmax var(--fundo-alt); clip-path: inset(0 -100vmax); display: grid; gap: 40px; align-items: center; }
+/* Sobre */
+.sobre { display: grid; gap: 40px; align-items: center; }
 .sobre p { margin-top: 24px; font-size: 1.125rem; color: var(--texto-suave); max-width: 520px; }
 .sobre p + p { margin-top: 16px; }
 .sobre-fotos { position: relative; padding-bottom: 20%; }
