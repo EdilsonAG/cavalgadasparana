@@ -10,9 +10,6 @@ const fotos = [
   'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=900',
   'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=900',
   'https://images.unsplash.com/photo-1598974357801-cbca100e65d3?w=900',
-  'https://images.unsplash.com/photo-1511994298241-608e28f14fde?w=900',
-  'https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=900',
-  'https://images.unsplash.com/photo-1566251037378-5e04e3becdd8?w=900',
 ]
 
 export default function Home() {
