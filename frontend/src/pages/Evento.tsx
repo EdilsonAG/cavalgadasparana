@@ -15,8 +15,15 @@ export default function Evento() {
       .catch((e: Error) => setErro(e.message))
   }, [id])
 
-  if (erro) return <section className="secao"><p className="erro">{erro}</p><Link to="/agenda">Voltar à agenda</Link></section>
-  if (!evento) return <section className="secao"><p>Carregando...</p></section>
+  if (erro) {
+    return (
+      <div className="conteudo secao">
+        <p className="erro">{erro}</p>
+        <Link to="/agenda" className="voltar">Voltar à agenda</Link>
+      </div>
+    )
+  }
+  if (!evento) return <div className="conteudo secao"><p className="aviso">Carregando...</p></div>
 
   const data = new Date(evento.data + 'T00:00:00').toLocaleDateString('pt-BR')
   const preco = evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -24,23 +31,32 @@ export default function Evento() {
   const link = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`
 
   return (
-    <section className="secao evento">
-      <Link to="/agenda">← Voltar à agenda</Link>
-      <img src={evento.imagemUrl ?? ''} alt={evento.titulo} />
-      <span className={`selo selo-${evento.status.toLowerCase()}`}>{evento.status}</span>
-      <h2>{evento.titulo}</h2>
-      <p>{evento.descricao}</p>
-      <ul className="detalhes">
-        <li>📅 {data} às {evento.horario.slice(0, 5)}</li>
-        <li>📍 {evento.local}, {evento.cidade}</li>
-        <li>💰 {preco}</li>
-        <li>🎟️ {evento.vagas} vagas</li>
-      </ul>
-      {evento.status === 'ABERTO' ? (
-        <a href={link} className="botao" target="_blank" rel="noreferrer">Quero participar</a>
-      ) : (
-        <p className="erro">Inscrições indisponíveis ({evento.status.toLowerCase()}).</p>
-      )}
-    </section>
+    <div className="conteudo">
+      <Link to="/agenda" className="voltar">← Agenda</Link>
+      <img src={evento.imagemUrl ?? ''} alt={evento.titulo} className="evento-foto" />
+
+      <div className="evento-colunas">
+        <div className="evento-texto">
+          <h1>{evento.titulo}</h1>
+          <p>{evento.descricao}</p>
+        </div>
+
+        <aside className="evento-card">
+          <span className={evento.status === 'ABERTO' ? 'selo selo-aberto' : 'selo'}>{evento.status}</span>
+          <dl>
+            <div><dt>Data</dt><dd>{data}</dd></div>
+            <div><dt>Horário</dt><dd>{evento.horario.slice(0, 5)}</dd></div>
+            <div><dt>Local</dt><dd>{evento.local}, {evento.cidade}</dd></div>
+            <div><dt>Preço</dt><dd>{preco}</dd></div>
+            <div><dt>Vagas</dt><dd>{evento.vagas}</dd></div>
+          </dl>
+          {evento.status === 'ABERTO' ? (
+            <a href={link} className="botao botao-laranja" target="_blank" rel="noreferrer">Quero participar</a>
+          ) : (
+            <button className="botao" disabled>Quero participar</button>
+          )}
+        </aside>
+      </div>
+    </div>
   )
 }
