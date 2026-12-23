@@ -6,10 +6,10 @@ import { WHATSAPP_NUMERO } from '../config'
 import type { Evento } from '../types'
 
 // Imagens de exemplo; troque pelas fotos reais.
-// heroCelular deveria ser uma foto vertical; por enquanto é um recorte vertical da mesma foto
-// (o enquadramento no celular se ajusta em --hero-posicao, no estilos.css).
+// heroCelular é um recorte vertical da foto do cavalo pastando; o enquadramento no celular
+// se ajusta em --hero-posicao, no estilos.css.
 const imagens = {
-  heroCelular: 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=900&h=1500&fit=crop',
+  heroCelular: 'https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=900&h=1500&fit=crop',
   heroDesktop: 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=1600',
 }
 

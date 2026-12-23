@@ -15,7 +15,7 @@
   --espaco: 64px;
 
   /* enquadramento da foto do hero no celular (ajuste aqui até ter a foto vertical) */
-  --hero-posicao: 70% center;
+  --hero-posicao: center;
 }
 
 * { box-sizing: border-box; }
