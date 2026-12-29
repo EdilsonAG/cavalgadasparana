@@ -22,12 +22,17 @@ services:
       BANCO_URL: jdbc:postgresql://db:5432/cavalgadasparana
       BANCO_USUARIO: cavalgadas
       BANCO_SENHA: ${BANCO_SENHA}
+      PASTA_FOTOS: /dados/fotos
+      KEYCLOAK_ISSUER: ${KEYCLOAK_URL:-http://auth.jarvis.localhost}/realms/cavalgadas
+      KEYCLOAK_CHAVES: ${KEYCLOAK_URL_INTERNA:-http://keycloak:8080}/realms/cavalgadas/protocol/openid-connect/certs
     depends_on: [db]
+    volumes:
+      - fotos:/dados/fotos
     labels:
       - jarvis.depende=db
       - traefik.enable=true
       - traefik.docker.network=jarvis
-      - traefik.http.routers.cavalgadasparana-api.rule=Host(`${SITE_HOST:-cavalgadasparana.jarvis.localhost}`) && PathPrefix(`/api`)
+      - traefik.http.routers.cavalgadasparana-api.rule=(Host(`${SITE_HOST:-cavalgadasparana.jarvis.localhost}`) || Host(`${ADM_HOST:-adm.cavalgadasparana.jarvis.localhost}`)) && PathPrefix(`/api`)
       - traefik.http.services.cavalgadasparana-api.loadbalancer.server.port=8080
     networks: [jarvis]
 
@@ -44,8 +49,25 @@ services:
       - traefik.http.services.cavalgadasparana.loadbalancer.server.port=80
     networks: [jarvis]
 
+  frontendadm:
+    build:
+      context: ./frontendadm
+      args:
+        VITE_KEYCLOAK_URL: ${KEYCLOAK_URL:-http://auth.jarvis.localhost}
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on: [backend]
+    labels:
+      - jarvis.depende=backend
+      - traefik.enable=true
+      - traefik.docker.network=jarvis
+      - traefik.http.routers.cavalgadasparana-adm.rule=Host(`${ADM_HOST:-adm.cavalgadasparana.jarvis.localhost}`)
+      - traefik.http.services.cavalgadasparana-adm.loadbalancer.server.port=80
+    networks: [jarvis]
+
 volumes:
   dados-postgres:
+  fotos:
 
 networks:
   jarvis:

@@ -16,5 +16,6 @@ Acesse `http://cavalgadasparana.jarvis.localhost`. A API fica em `/api/eventos`.
 
 ## Configurar
 
-- Número do WhatsApp: `frontend/src/config.ts`.
-- Novas cavalgadas: nova migração Flyway em `backend/backend/src/main/resources/db/migration/`.
+- Cavalgadas, ordem do carrossel, foto e texto de destaque, números da home e contatos (WhatsApp, e-mail, Instagram):
+  tudo pelo painel do adm (`frontendadm`). Cada alteração fica registrada no Histórico.
+- Fotos enviadas ficam no volume `fotos` (pasta definida em `PASTA_FOTOS`).

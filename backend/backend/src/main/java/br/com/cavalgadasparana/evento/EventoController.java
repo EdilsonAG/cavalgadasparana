@@ -21,7 +21,7 @@ public class EventoController {
 
 	@GetMapping
 	public List<EventoResposta> listarProximos() {
-		return eventoRepository.findByDataGreaterThanEqualOrderByDataAscHorarioAsc(LocalDate.now())
+		return eventoRepository.findByDataGreaterThanEqualOrderByOrdemAscDataAscHorarioAsc(LocalDate.now())
 				.stream()
 				.map(EventoResposta::new)
 				.toList();

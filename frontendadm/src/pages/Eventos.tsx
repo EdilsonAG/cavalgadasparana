@@ -1,0 +1,284 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { chamarApi, enviarFoto } from '../autenticacao'
+import type { Evento, EventoDados, StatusEvento } from '../tipos'
+
+const vazio: EventoDados = {
+  titulo: '', descricao: '', data: '', horario: '07:00', local: '', cidade: '',
+  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO',
+}
+
+const nomeStatus: Record<StatusEvento, string> = { ABERTO: 'Aberto', ESGOTADO: 'Esgotado', ENCERRADO: 'Encerrado' }
+
+const dinheiro = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+function partesDaData(data: string) {
+  const d = new Date(data + 'T00:00:00')
+  return {
+    dia: d.getDate(),
+    mes: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+    ano: d.getFullYear(),
+  }
+}
+
+type Props = { aoMudar: (mensagem: string) => void }
+
+export default function Eventos({ aoMudar }: Props) {
+  const [eventos, setEventos] = useState<Evento[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  // null = painel fechado; sem id = nova cavalgada
+  const [editando, setEditando] = useState<{ id?: number; dados: EventoDados } | null>(null)
+  const [salvando, setSalvando] = useState(false)
+  const [enviandoFoto, setEnviandoFoto] = useState(false)
+  const [erroForm, setErroForm] = useState('')
+  const seletorFoto = useRef<HTMLInputElement>(null)
+
+  async function carregar() {
+    try {
+      const resposta = await chamarApi('/api/admin/eventos')
+      if (!resposta.ok) throw new Error()
+      setEventos(await resposta.json())
+      setErro('')
+    } catch {
+      setErro('Não foi possível carregar as cavalgadas.')
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => { carregar() }, [])
+
+  const hoje = new Date().toISOString().slice(0, 10)
+  const proximas = eventos.filter((e) => e.data >= hoje && e.status !== 'ENCERRADO').length
+  const abertas = eventos.filter((e) => e.status === 'ABERTO').length
+  const esgotadas = eventos.filter((e) => e.status === 'ESGOTADO').length
+  // A home mostra as 3 primeiras (na ordem daqui) entre as que ainda não passaram.
+  const naHome = new Set(eventos.filter((e) => e.data >= hoje).slice(0, 3).map((e) => e.id))
+
+  function abrirEdicao(evento: Evento) {
+    const { id, ...dados } = evento
+    setErroForm('')
+    setEditando({ id, dados: { ...dados, horario: dados.horario.slice(0, 5), imagemUrl: dados.imagemUrl ?? '' } })
+  }
+
+  function abrirNovo() {
+    setErroForm('')
+    setEditando({ dados: vazio })
+  }
+
+  function campo<K extends keyof EventoDados>(nome: K, valor: EventoDados[K]) {
+    setEditando((atual) => atual && { ...atual, dados: { ...atual.dados, [nome]: valor } })
+  }
+
+  async function escolherFoto(arquivo: File | undefined) {
+    if (!arquivo) return
+    setEnviandoFoto(true)
+    setErroForm('')
+    try {
+      campo('imagemUrl', await enviarFoto(arquivo))
+    } catch (e) {
+      setErroForm((e as Error).message)
+    } finally {
+      setEnviandoFoto(false)
+      if (seletorFoto.current) seletorFoto.current.value = ''
+    }
+  }
+
+  // Troca o card de lugar com o vizinho e já salva a nova ordem.
+  async function mover(indice: number, passo: -1 | 1) {
+    const destino = indice + passo
+    if (destino < 0 || destino >= eventos.length) return
+    const nova = [...eventos]
+    ;[nova[indice], nova[destino]] = [nova[destino], nova[indice]]
+    setEventos(nova)
+    const resposta = await chamarApi('/api/admin/eventos/ordem', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: nova.map((e) => e.id) }),
+    }).catch(() => null)
+    if (!resposta || !resposta.ok) {
+      aoMudar('Não foi possível mudar a ordem.')
+      carregar()
+    }
+  }
+
+  async function salvar(e: FormEvent) {
+    e.preventDefault()
+    if (!editando) return
+    setSalvando(true)
+    setErroForm('')
+    const resposta = await chamarApi(
+      editando.id ? `/api/admin/eventos/${editando.id}` : '/api/admin/eventos',
+      {
+        method: editando.id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editando.dados),
+      },
+    ).catch(() => null)
+    setSalvando(false)
+    if (!resposta || !resposta.ok) {
+      setErroForm('Não foi possível salvar. Confira os campos e tente de novo.')
+      return
+    }
+    aoMudar(editando.id ? 'Cavalgada atualizada.' : 'Cavalgada criada.')
+    setEditando(null)
+    carregar()
+  }
+
+  async function excluir(evento: Evento) {
+    if (!window.confirm(`Excluir "${evento.titulo}"? Isso não pode ser desfeito.`)) return
+    const resposta = await chamarApi(`/api/admin/eventos/${evento.id}`, { method: 'DELETE' }).catch(() => null)
+    if (!resposta || !resposta.ok) return aoMudar('Não foi possível excluir.')
+    aoMudar('Cavalgada excluída.')
+    carregar()
+  }
+
+  return (
+    <>
+      <div className="pagina-topo">
+        <div>
+          <h1>Cavalgadas</h1>
+          <p className="suave">
+            Use as setas para mudar a ordem. As 3 primeiras que ainda não passaram aparecem no carrossel da home;
+            a agenda do site continua por data.
+          </p>
+        </div>
+        <button className="botao botao-laranja" onClick={abrirNovo}>+ Nova cavalgada</button>
+      </div>
+
+      <div className="numeros">
+        <div className="numero-card"><span>Total</span><strong>{eventos.length}</strong></div>
+        <div className="numero-card"><span>Próximas</span><strong>{proximas}</strong></div>
+        <div className="numero-card"><span>Abertas</span><strong>{abertas}</strong></div>
+        <div className="numero-card"><span>Esgotadas</span><strong>{esgotadas}</strong></div>
+      </div>
+
+      {erro && <p className="erro">{erro}</p>}
+      {carregando && <p className="suave">Carregando...</p>}
+      {!carregando && !erro && eventos.length === 0 && (
+        <div className="vazio">Nenhuma cavalgada cadastrada ainda. Clique em “Nova cavalgada” para começar.</div>
+      )}
+
+      <div className="grade-eventos">
+        {eventos.map((e, indice) => {
+          const { dia, mes, ano } = partesDaData(e.data)
+          return (
+            <article className="cartao-evento" key={e.id}>
+              <div className="cartao-foto">
+                {e.imagemUrl
+                  ? <img src={e.imagemUrl} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                  : <span>Sem foto</span>}
+                <div className="data-chip"><strong>{dia}</strong><span>{mes}</span></div>
+                <span className={`selo selo-${e.status.toLowerCase()}`}>{nomeStatus[e.status]}</span>
+                <div className="ordem">
+                  <button type="button" aria-label="Mover para antes" disabled={indice === 0} onClick={() => mover(indice, -1)}>‹</button>
+                  <span>{indice + 1}</span>
+                  <button type="button" aria-label="Mover para depois" disabled={indice === eventos.length - 1} onClick={() => mover(indice, 1)}>›</button>
+                </div>
+                {naHome.has(e.id) && <span className="na-home">Na home</span>}
+              </div>
+              <div className="cartao-corpo">
+                <h3>{e.titulo}</h3>
+                <p className="suave">{e.cidade} · {e.horario.slice(0, 5)} · {ano}</p>
+                <div className="cartao-linha">
+                  <strong>{dinheiro(e.preco)}</strong>
+                  <span className="suave">{e.vagas} vagas</span>
+                </div>
+              </div>
+              <div className="cartao-acoes">
+                <button className="botao botao-borda" onClick={() => abrirEdicao(e)}>Editar</button>
+                <button className="botao botao-perigo" onClick={() => excluir(e)}>Excluir</button>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
+      {editando && (
+        <div className="fundo-painel" onClick={() => setEditando(null)}>
+          <form className="painel" onSubmit={salvar} onClick={(ev) => ev.stopPropagation()}>
+            <header className="painel-topo">
+              <h2>{editando.id ? 'Editar cavalgada' : 'Nova cavalgada'}</h2>
+              <button type="button" className="fechar" aria-label="Fechar" onClick={() => setEditando(null)}>×</button>
+            </header>
+
+            <div className="painel-corpo">
+              <div>
+                <span className="rotulo">Foto</span>
+                <div
+                  className={`foto-envio ${editando.dados.imagemUrl ? 'com-foto' : ''}`}
+                  onClick={() => seletorFoto.current?.click()}
+                >
+                  {editando.dados.imagemUrl
+                    ? <img src={editando.dados.imagemUrl} alt="Prévia da foto" />
+                    : <p>{enviandoFoto ? 'Enviando...' : 'Clique para escolher uma foto'}<small>PNG, JPG ou WEBP · até 5 MB</small></p>}
+                </div>
+                <input
+                  ref={seletorFoto}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  onChange={(ev) => escolherFoto(ev.target.files?.[0])}
+                />
+                {editando.dados.imagemUrl && (
+                  <div className="foto-botoes">
+                    <button type="button" className="link" onClick={() => seletorFoto.current?.click()}>
+                      {enviandoFoto ? 'Enviando...' : 'Trocar foto'}
+                    </button>
+                    <button type="button" className="link link-perigo" onClick={() => campo('imagemUrl', '')}>Remover</button>
+                  </div>
+                )}
+              </div>
+
+              <label>Título
+                <input required maxLength={150} value={editando.dados.titulo} onChange={(e) => campo('titulo', e.target.value)} />
+              </label>
+              <label>Descrição
+                <textarea required rows={4} value={editando.dados.descricao} onChange={(e) => campo('descricao', e.target.value)} />
+              </label>
+              <div className="duas-colunas">
+                <label>Data
+                  <input required type="date" value={editando.dados.data} onChange={(e) => campo('data', e.target.value)} />
+                </label>
+                <label>Horário
+                  <input required type="time" value={editando.dados.horario} onChange={(e) => campo('horario', e.target.value)} />
+                </label>
+              </div>
+              <div className="duas-colunas">
+                <label>Local
+                  <input required maxLength={150} value={editando.dados.local} onChange={(e) => campo('local', e.target.value)} />
+                </label>
+                <label>Cidade
+                  <input required maxLength={100} value={editando.dados.cidade} onChange={(e) => campo('cidade', e.target.value)} />
+                </label>
+              </div>
+              <div className="tres-colunas">
+                <label>Preço (R$)
+                  <input required type="number" min={0} step="0.01" value={editando.dados.preco} onChange={(e) => campo('preco', Number(e.target.value))} />
+                </label>
+                <label>Vagas
+                  <input required type="number" min={0} step={1} value={editando.dados.vagas} onChange={(e) => campo('vagas', Number(e.target.value))} />
+                </label>
+                <label>Status
+                  <select value={editando.dados.status} onChange={(e) => campo('status', e.target.value as StatusEvento)}>
+                    <option value="ABERTO">Aberto</option>
+                    <option value="ESGOTADO">Esgotado</option>
+                    <option value="ENCERRADO">Encerrado</option>
+                  </select>
+                </label>
+              </div>
+              {erroForm && <p className="erro">{erroForm}</p>}
+            </div>
+
+            <footer className="painel-rodape">
+              <button type="button" className="botao botao-borda" onClick={() => setEditando(null)}>Cancelar</button>
+              <button type="submit" className="botao botao-laranja" disabled={salvando || enviandoFoto}>
+                {salvando ? 'Salvando...' : 'Salvar'}
+              </button>
+            </footer>
+          </form>
+        </div>
+      )}
+    </>
+  )
+}

@@ -1,9 +1,11 @@
 import { useLocation } from 'react-router-dom'
-import { WHATSAPP_NUMERO } from '../config'
+import { useSite } from '../services/api'
 
 export default function BotaoWhatsapp() {
   const { pathname } = useLocation()
-  const link = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent('Olá! Gostaria de saber mais sobre as cavalgadas.')}`
+  const site = useSite()
+  if (!site) return null
+  const link = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de saber mais sobre as cavalgadas.')}`
 
   // Na página do evento, no celular, a barra de compra ocupa o rodapé da tela.
   const classe = pathname.startsWith('/agenda/') ? 'whatsapp-flutuante esconder-no-celular' : 'whatsapp-flutuante'

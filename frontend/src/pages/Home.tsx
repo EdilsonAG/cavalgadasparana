@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartaoEvento from '../components/CartaoEvento'
-import { listarEventos } from '../services/api'
-import { WHATSAPP_NUMERO } from '../config'
+import { listarEventos, useSite } from '../services/api'
 import type { Evento } from '../types'
 
 // Imagens de exemplo; troque pelas fotos reais.
@@ -22,6 +21,8 @@ const fotos = [
 export default function Home() {
   const [eventos, setEventos] = useState<Evento[]>([])
   const [erro, setErro] = useState('')
+  const site = useSite()
+  const linkWhatsapp = site ? `https://wa.me/${site.whatsapp}` : '#'
 
   useEffect(() => {
     listarEventos()
@@ -41,24 +42,31 @@ export default function Home() {
           <p>Saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.</p>
           <div className="hero-botoes">
             <Link to="/agenda" className="botao botao-laranja">Próximas datas</Link>
-            <a href={`https://wa.me/${WHATSAPP_NUMERO}`} className="botao botao-borda" target="_blank" rel="noreferrer">
-              Fale no WhatsApp
-            </a>
+            {site && (
+              <a href={linkWhatsapp} className="botao botao-borda" target="_blank" rel="noreferrer">
+                Fale no WhatsApp
+              </a>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="conteudo secao aparecer">
-        <div className="bento">
-          <div className="bento-grande">
-            <img src={fotos[1]} alt="Cavalo manso no campo" loading="lazy" />
-            <p>Cavalo manso para quem nunca montou</p>
+      {site && (
+        <section className="conteudo secao aparecer">
+          <div className="bento">
+            <div className="bento-grande">
+              {site.destaqueFoto && <img src={site.destaqueFoto} alt="" loading="lazy" />}
+              <p>{site.destaqueTexto}</p>
+            </div>
+            {site.numeros.map((bloco) => (
+              <div className="bento-bloco" key={bloco.numero + bloco.rotulo}>
+                <p className="numero">{bloco.numero}</p>
+                <p className="numero-nome">{bloco.rotulo}</p>
+              </div>
+            ))}
           </div>
-          <div className="bento-bloco"><p className="numero">+40</p><p className="numero-nome">cavalgadas</p></div>
-          <div className="bento-bloco"><p className="numero">12</p><p className="numero-nome">cidades</p></div>
-          <div className="bento-bloco"><p className="numero">+1.500</p><p className="numero-nome">cavaleiros</p></div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="conteudo secao aparecer">
         <div className="secao-titulo">
@@ -106,9 +114,11 @@ export default function Home() {
         <img src={fotos[2]} alt="" className="hero-foto" loading="lazy" />
         <div className="conteudo hero-texto aparecer">
           <h2>Bora pro mato?</h2>
-          <a href={`https://wa.me/${WHATSAPP_NUMERO}`} className="botao botao-laranja" target="_blank" rel="noreferrer">
-            Chamar no WhatsApp
-          </a>
+          {site && (
+            <a href={linkWhatsapp} className="botao botao-laranja" target="_blank" rel="noreferrer">
+              Chamar no WhatsApp
+            </a>
+          )}
         </div>
       </section>
     </>

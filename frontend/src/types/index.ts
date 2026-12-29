@@ -1,3 +1,12 @@
+export type Site = {
+  destaqueFoto: string
+  destaqueTexto: string
+  whatsapp: string
+  email: string // vazio = não mostrar
+  instagram: string // vazio = não mostrar
+  numeros: { numero: string; rotulo: string }[]
+}
+
 export type StatusEvento = 'ABERTO' | 'ESGOTADO' | 'ENCERRADO'
 
 export type Evento = {

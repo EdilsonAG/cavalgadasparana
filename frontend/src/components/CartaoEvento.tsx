@@ -10,7 +10,14 @@ export default function CartaoEvento({ evento }: { evento: Evento }) {
   return (
     <Link to={`/agenda/${evento.id}`} className="cartao">
       <div className="cartao-foto">
-        <img src={evento.imagemUrl ?? ''} alt={evento.titulo} loading="lazy" />
+        {evento.imagemUrl && (
+          <img
+            src={evento.imagemUrl}
+            alt={evento.titulo}
+            loading="lazy"
+            onError={(e) => { e.currentTarget.style.display = 'none' }} // link quebrado: fica só o fundo
+          />
+        )}
         <div className="cartao-data">
           <strong>{dia}</strong>
           <span>{mes}</span>

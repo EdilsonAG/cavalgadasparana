@@ -7,8 +7,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Entity
 public class Evento {
@@ -28,9 +31,42 @@ public class Evento {
 	private BigDecimal preco;
 	private Integer vagas;
 	private String imagemUrl;
+	private Integer ordem;
 
 	@Enumerated(EnumType.STRING)
 	private Status status;
+
+	public void preencher(String titulo, String descricao, LocalDate data, LocalTime horario, String local,
+			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status) {
+		this.titulo = titulo.trim();
+		this.descricao = descricao.trim();
+		this.data = data;
+		this.horario = horario;
+		this.local = local.trim();
+		this.cidade = cidade.trim();
+		this.preco = preco.setScale(2, RoundingMode.HALF_UP);
+		this.vagas = vagas;
+		this.imagemUrl = (imagemUrl == null || imagemUrl.isBlank()) ? null : imagemUrl.trim();
+		this.status = status;
+	}
+
+	// Campos com nome legível, usados para o log mostrar "o que mudou".
+	public Map<String, String> camposParaLog() {
+		Map<String, String> campos = new LinkedHashMap<>();
+		campos.put("título", titulo);
+		campos.put("descrição", descricao);
+		campos.put("data", String.valueOf(data));
+		campos.put("horário", String.valueOf(horario));
+		campos.put("local", local);
+		campos.put("cidade", cidade);
+		campos.put("preço", String.valueOf(preco));
+		campos.put("vagas", String.valueOf(vagas));
+		campos.put("foto", String.valueOf(imagemUrl));
+		campos.put("status", String.valueOf(status));
+		return campos;
+	}
+
+	public void definirOrdem(int ordem) { this.ordem = ordem; }
 
 	public Long getId() { return id; }
 	public String getTitulo() { return titulo; }

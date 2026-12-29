@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
-import { buscarEvento, listarEventos } from '../services/api'
-import { WHATSAPP_NUMERO } from '../config'
+import { buscarEvento, listarEventos, useSite } from '../services/api'
 import type { Evento as EventoTipo } from '../types'
 
 export default function Evento() {
   const { id } = useParams()
+  const site = useSite()
   const [evento, setEvento] = useState<EventoTipo | null>(null)
   const [outros, setOutros] = useState<EventoTipo[]>([])
   const [erro, setErro] = useState('')
@@ -39,7 +39,7 @@ export default function Evento() {
   const horario = evento.horario.slice(0, 5)
   const preco = evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   const mensagem = `Olá! Quero participar da cavalgada ${evento.titulo} do dia ${data}.`
-  const link = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`
+  const link = `https://wa.me/${site?.whatsapp ?? ''}?text=${encodeURIComponent(mensagem)}`
 
   return (
     <>
@@ -69,7 +69,7 @@ export default function Evento() {
             </dl>
             <div className="compra">
               <p className="compra-preco">{preco}</p>
-              {evento.status === 'ABERTO' ? (
+              {evento.status === 'ABERTO' && site ? (
                 <a href={link} className="botao botao-laranja" target="_blank" rel="noreferrer">Quero participar</a>
               ) : (
                 <button className="botao" disabled>Quero participar</button>

@@ -13,14 +13,15 @@ export default function Agenda() {
 
   useEffect(() => {
     listarEventos()
-      .then(setEventos)
+      // A API vem na ordem do carrossel da home; a agenda é sempre por data.
+      .then((lista) => setEventos([...lista].sort((a, b) => (a.data + a.horario).localeCompare(b.data + b.horario))))
       .catch((e: Error) => setErro(e.message))
   }, [])
 
   const cidades = [...new Set(eventos.map((e) => e.cidade))]
   const eventosFiltrados = cidade ? eventos.filter((e) => e.cidade === cidade) : eventos
 
-  // A lista já vem ordenada por data, então os meses saem em ordem.
+  // A lista está ordenada por data, então os meses saem em ordem.
   const meses: { titulo: string; eventos: Evento[] }[] = []
   for (const evento of eventosFiltrados) {
     const data = new Date(evento.data + 'T00:00:00')
