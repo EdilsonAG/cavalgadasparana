@@ -30,6 +30,6 @@ public record EventoResposta(
 	public EventoResposta(Evento e, Map<Long, Long> vendidos) {
 		this(e.getId(), e.getTitulo(), e.getDescricao(), e.getData(), e.getHorario(), e.getLocal(),
 				e.getCidade(), e.getPreco(), e.getVagas(), e.getImagemUrl(), e.getStatus(), List.copyOf(e.getFotos()),
-				e.getAdicionais().stream().map(a -> new AdicionalResposta(a, vendidos.getOrDefault(a.getId(), 0L))).toList());
+				e.getAdicionais().stream().map(a -> new AdicionalResposta(a, a.getId() == null ? 0L : vendidos.getOrDefault(a.getId(), 0L))).toList());
 	}
 }
