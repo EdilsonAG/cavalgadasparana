@@ -1,0 +1,51 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # botão "Run workflow" para fazer deploy na mão
+
+concurrency: deploy         # nunca dois deploys ao mesmo tempo
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # mostra as impressões digitais do servidor, para preencher o SSH_FINGERPRINT
+      - name: Diagnóstico da chave do servidor
+        run: ssh-keyscan ${{ secrets.SSH_HOST }} 2>/dev/null | ssh-keygen -lf -
+
+      - name: Atualiza e sobe o Cavalgadas na Oracle
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          TOKEN: ${{ github.token }}       # vale só durante esta execução
+          REPO: ${{ github.repository }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          command_timeout: 30m
+          envs: TOKEN,REPO
+          script: |
+            set -e
+            cd ~/cavalgadasparana
+
+            for nome in BANCO_SENHA SITE_HOST ADM_HOST KEYCLOAK_URL; do
+              grep -q "^$nome=." .env || { echo "Falta $nome no .env do servidor"; exit 1; }
+            done
+
+            # primeira vez: a pasta ainda não é um repositório, então guarda uma cópia antes
+            if [ ! -d .git ]; then
+              cp -a . ~/cavalgadasparana-antes-do-cicd
+              git init -q
+            fi
+
+            git fetch -q "https://x-access-token:$TOKEN@github.com/$REPO.git" main
+            git reset --hard FETCH_HEAD
+
+            sudo docker compose up -d --build
+            sudo docker image prune -f
