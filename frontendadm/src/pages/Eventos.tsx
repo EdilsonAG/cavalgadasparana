@@ -331,7 +331,7 @@ export default function Eventos({ aoMudar }: Props) {
               </div>
               <div className="tres-colunas">
                 <label>Preço (R$)
-                  <input required type="number" min={0} step="0.01" value={editando.dados.preco} onChange={(e) => campo('preco', Number(e.target.value))} />
+                  <input type="number" min={0} step="0.01" placeholder="0" value={editando.dados.preco || ''} onChange={(e) => campo('preco', Number(e.target.value))} />
                   <button
                     type="button"
                     className={`botao-gratis ${editando.dados.preco === 0 ? 'ativo' : ''}`}
@@ -341,7 +341,7 @@ export default function Eventos({ aoMudar }: Props) {
                   </button>
                 </label>
                 <label>Vagas
-                  <input required type="number" min={0} step={1} value={editando.dados.vagas} onChange={(e) => campo('vagas', Number(e.target.value))} />
+                  <input type="number" min={0} step={1} placeholder="0" value={editando.dados.vagas || ''} onChange={(e) => campo('vagas', Number(e.target.value))} />
                 </label>
                 <label>Status
                   <select value={editando.dados.status} onChange={(e) => campo('status', e.target.value as StatusEvento)}>
@@ -361,7 +361,7 @@ export default function Eventos({ aoMudar }: Props) {
                 {editando.dados.adicionais.map((a, i) => (
                   <div className="adicional-linha" key={a.id ?? `novo-${i}`}>
                     <input required maxLength={80} placeholder="Ex.: Almoço" aria-label="Nome do adicional" value={a.nome} onChange={(e) => mudarAdicional(i, { nome: e.target.value })} />
-                    <input required type="number" min={0} step="0.01" aria-label="Valor" value={a.preco} onChange={(e) => mudarAdicional(i, { preco: Number(e.target.value) })} />
+                    <input type="number" min={0} step="0.01" placeholder="0" aria-label="Valor" value={a.preco || ''} onChange={(e) => mudarAdicional(i, { preco: Number(e.target.value) })} />
                     <input type="number" min={1} step={1} placeholder="Sem limite" aria-label="Limite de quantidade" value={a.limite ?? ''} onChange={(e) => mudarAdicional(i, { limite: e.target.value === '' ? null : Number(e.target.value) })} />
                     <button type="button" className="adicional-remover" aria-label="Remover adicional" onClick={() => campo('adicionais', editando.dados.adicionais.filter((_, j) => j !== i))}>×</button>
                   </div>
