@@ -276,13 +276,16 @@ p { margin: 0; }
 .evento-adicionais li:last-child { border-bottom: 0; }
 
 /* Popup do pedido */
-.pedido-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(43, 33, 26, 0.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
-.pedido-popup { background: var(--superficie); width: 100%; max-width: 560px; max-height: 100%; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+/* Celular primeiro: o popup ocupa a tela toda. Do tablet para cima ele vira um cartão no centro (ver o min-width abaixo). */
+.pedido-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(43, 33, 26, 0.55); display: flex; }
+.pedido-popup { background: var(--superficie); width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
 .pedido-popup form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.pedido-topo { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--borda); }
+.pedido-topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--borda); }
 .pedido-topo h2 { font-size: 1.25rem; margin: 0; }
 .pedido-fechar { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--fundo); font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--texto); }
-.pedido-corpo { padding: 20px 24px; overflow-y: auto; display: grid; gap: 24px; align-content: start; }
+/* Rola com dedo, roda do mouse ou setas, mas sem mostrar a barra de rolagem. */
+.pedido-corpo { padding: 16px; flex: 1; overflow-y: auto; scrollbar-width: none; display: grid; gap: 24px; align-content: start; }
+.pedido-corpo::-webkit-scrollbar { display: none; }
 .pedido-corpo h3 { font-size: 1rem; margin: 0 0 8px; }
 .pedido-linha { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
 .pedido-linha small { display: block; color: var(--texto-suave); font-size: 0.8125rem; }
@@ -291,7 +294,7 @@ p { margin: 0; }
 .pedido-quantidade button:disabled { color: var(--borda); cursor: default; }
 .pedido-quantidade span { min-width: 20px; text-align: center; font-weight: 600; }
 .pedido-aviso { color: var(--texto-suave); font-size: 0.875rem; margin: 0 0 12px; }
-.pedido-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pedido-campos { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .pedido-campos label, .pedido-largo { display: grid; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--texto); }
 .pedido-largo { grid-column: 1 / -1; }
 .pedido-campos input { font: inherit; font-size: 1rem; font-weight: 400; color: var(--texto); background: var(--superficie); border: 1.5px solid var(--borda); border-radius: 14px; padding: 13px 16px; min-width: 0; width: 100%; box-sizing: border-box; transition: border-color 0.15s, box-shadow 0.15s; }
@@ -314,18 +317,23 @@ p { margin: 0; }
 @keyframes pedido-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pedido-metodo.marcado { animation: none; } }
 .pedido-erro { color: #a83232; margin: 0; font-weight: 500; }
-.pedido-rodape { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--borda); }
+.pedido-rodape { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--borda); }
 .pedido-total { display: grid; font-size: 0.8125rem; color: var(--texto-suave); }
 .pedido-total strong { font-size: 1.375rem; color: var(--texto); letter-spacing: -0.03em; }
 .pedido-pronto { text-align: center; justify-items: center; }
 .pedido-pronto p { margin: 0; }
-.pedido-codigo { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.2em; padding: 12px 24px; background: var(--fundo-alt); border-radius: 16px; }
+.pedido-codigo { font-size: 2rem; font-weight: 800; letter-spacing: 0.2em; padding: 12px 24px; background: var(--fundo-alt); border-radius: 16px; }
 .pedido-pronto .botao { width: 100%; text-align: center; }
 
-@media (max-width: 599px) {
-  .pedido-fundo { padding: 0; }
-  .pedido-popup { max-width: none; height: 100%; border-radius: 0; }
-  .pedido-campos { grid-template-columns: 1fr; }
+/* Tablet e desktop: cartão centralizado */
+@media (min-width: 600px) {
+  .pedido-fundo { align-items: center; justify-content: center; padding: 24px; }
+  .pedido-popup { max-width: 560px; height: auto; max-height: 100%; border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+  .pedido-topo { padding: 18px 24px; }
+  .pedido-corpo { padding: 20px 24px; }
+  .pedido-rodape { padding: 14px 24px; }
+  .pedido-campos { grid-template-columns: 1fr 1fr; }
+  .pedido-codigo { font-size: 2.5rem; }
 }
 
 /* Rodapé */
