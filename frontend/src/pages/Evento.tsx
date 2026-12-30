@@ -36,7 +36,7 @@ export default function Evento() {
   if (!evento) return <CabecalhoPagina foto="" titulo="Carregando..." />
 
   // A foto de capa vem primeiro, depois as fotos da galeria.
-  const slides = [evento.imagemUrl, ...evento.fotos].filter((f): f is string => !!f)
+  const slides = [evento.imagemUrl, ...(evento.fotos ?? [])].filter((f): f is string => !!f)
   const mudarFoto = (passo: number) => setAtual((atual + passo + slides.length) % slides.length)
 
   const dataEvento = new Date(evento.data + 'T00:00:00')
