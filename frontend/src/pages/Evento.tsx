@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
@@ -12,6 +12,31 @@ export default function Evento() {
   const [outros, setOutros] = useState<EventoTipo[]>([])
   const [erro, setErro] = useState('')
   const [atual, setAtual] = useState(0)
+  const ultimaTroca = useRef(Date.now())
+  const pausadoAte = useRef(0)
+  const mouseEmCima = useRef(false)
+
+  // Fotos do carrossel: a capa vem primeiro, depois as da galeria.
+  const slides = evento ? [evento.imagemUrl, ...(evento.fotos ?? [])].filter((f): f is string => !!f) : []
+  const totalFotos = slides.length
+
+  // Passa sozinho a cada 3s, exceto com o mouse em cima ou até 10s depois de uma interação.
+  useEffect(() => {
+    if (totalFotos < 2) return
+    const relogio = setInterval(() => {
+      const agora = Date.now()
+      if (mouseEmCima.current || agora < pausadoAte.current || agora - ultimaTroca.current < 3000) return
+      ultimaTroca.current = agora
+      setAtual((a) => (a + 1) % totalFotos)
+    }, 500)
+    return () => clearInterval(relogio)
+  }, [totalFotos])
+
+  function irPara(indice: number) {
+    ultimaTroca.current = Date.now()
+    pausadoAte.current = Date.now() + 10000
+    setAtual((indice + totalFotos) % totalFotos)
+  }
 
   useEffect(() => {
     setAtual(0)
@@ -34,10 +59,6 @@ export default function Evento() {
     )
   }
   if (!evento) return <CabecalhoPagina foto="" titulo="Carregando..." />
-
-  // A foto de capa vem primeiro, depois as fotos da galeria.
-  const slides = [evento.imagemUrl, ...(evento.fotos ?? [])].filter((f): f is string => !!f)
-  const mudarFoto = (passo: number) => setAtual((atual + passo + slides.length) % slides.length)
 
   const dataEvento = new Date(evento.data + 'T00:00:00')
   const data = dataEvento.toLocaleDateString('pt-BR')
@@ -64,12 +85,24 @@ export default function Evento() {
         <div className="evento-colunas">
           <div className="evento-texto aparecer">
             {slides.length > 0 && (
-              <div className="evento-fotos">
-                <img className="evento-fotos-img"src={slides[atual]} alt={`${evento.titulo} - foto ${atual + 1}`} />
+              <div
+                className="evento-fotos"
+                onMouseEnter={() => { mouseEmCima.current = true }}
+                onMouseLeave={() => { mouseEmCima.current = false; pausadoAte.current = Date.now() + 10000 }}
+                onClick={() => { pausadoAte.current = Date.now() + 10000 }}
+              >
+                {slides.map((foto, i) => (
+                  <img
+                    key={foto + i}
+                    className={i === atual ? 'evento-fotos-img ativa' : 'evento-fotos-img'}
+                    src={foto}
+                    alt={`${evento.titulo} - foto ${i + 1}`}
+                  />
+                ))}
                 {slides.length > 1 && (
                   <>
-                    <button type="button" className="evento-fotos-seta evento-fotos-anterior" aria-label="Foto anterior" onClick={() => mudarFoto(-1)}>‹</button>
-                    <button type="button" className="evento-fotos-seta evento-fotos-proxima" aria-label="Próxima foto" onClick={() => mudarFoto(1)}>›</button>
+                    <button type="button" className="evento-fotos-seta evento-fotos-anterior" aria-label="Foto anterior" onClick={() => irPara(atual - 1)}>‹</button>
+                    <button type="button" className="evento-fotos-seta evento-fotos-proxima" aria-label="Próxima foto" onClick={() => irPara(atual + 1)}>›</button>
                     <div className="evento-fotos-pontos">
                       {slides.map((_, i) => (
                         <button
@@ -77,7 +110,7 @@ export default function Evento() {
                           type="button"
                           aria-label={`Ver foto ${i + 1}`}
                           className={i === atual ? 'ativo' : ''}
-                          onClick={() => setAtual(i)}
+                          onClick={() => irPara(i)}
                         />
                       ))}
                     </div>
