@@ -31,10 +31,10 @@ export type Pedido = {
   codigo: string
   eventoTitulo: string
   nome: string
-  cpf: string
-  email: string
+  cpf: string | null // opcional
+  email: string | null // opcional
   telefone: string
-  endereco: string
+  endereco: string | null // opcional
   ingressos: number
   precoIngresso: number
   total: number

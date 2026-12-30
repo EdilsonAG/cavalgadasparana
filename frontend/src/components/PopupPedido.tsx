@@ -73,7 +73,7 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
         {criado ? (
           <div className="pedido-corpo pedido-pronto">
-            <p>Seu pedido está <strong>salvo no sistema</strong>. No dia, é só chegar e informar o código ou o seu CPF.</p>
+            <p>Seu pedido está <strong>salvo no sistema</strong>. No dia, é só chegar e informar o código ou o seu nome.</p>
             <div className="pedido-codigo">{criado.codigo}</div>
             <p className="pedido-total-linha">Total: <strong>{dinheiro(criado.total)}</strong></p>
             {criado.pagamento.tipo === 'ABRIR_LINK' && (
@@ -113,22 +113,24 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
               <section>
                 <h3>Seus dados</h3>
-                <p className="pedido-aviso">Ficam salvos no sistema para você retirar o pedido no dia.</p>
+                <p className="pedido-aviso">Ficam salvos no sistema: no dia, é só chegar e dizer seu nome ou o código do pedido.</p>
                 <div className="pedido-campos">
-                  <label>Nome completo
-                    <input required maxLength={120} autoComplete="name" value={dados.nome} onChange={(e) => campo('nome', e.target.value)} />
+                  <label>Nome completo <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em>
+                    <input required maxLength={120} autoComplete="name" placeholder="Como você se chama" value={dados.nome} onChange={(e) => campo('nome', e.target.value)} />
                   </label>
-                  <label>CPF
-                    <input required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={dados.cpf} onChange={(e) => campo('cpf', e.target.value)} />
+                  <label>Telefone com DDD <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em>
+                    <input required type="tel" maxLength={20} autoComplete="tel" placeholder="(41) 99999-8888" value={dados.telefone} onChange={(e) => campo('telefone', e.target.value)} />
                   </label>
-                  <label>E-mail
-                    <input required type="email" maxLength={150} autoComplete="email" value={dados.email} onChange={(e) => campo('email', e.target.value)} />
+                </div>
+                <div className="pedido-campos pedido-opcionais">
+                  <label>CPF <em className="etiqueta">Opcional</em>
+                    <input inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={dados.cpf} onChange={(e) => campo('cpf', e.target.value)} />
                   </label>
-                  <label>Telefone (com DDD)
-                    <input required type="tel" maxLength={20} autoComplete="tel" value={dados.telefone} onChange={(e) => campo('telefone', e.target.value)} />
+                  <label>E-mail <em className="etiqueta">Opcional</em>
+                    <input type="email" maxLength={150} autoComplete="email" placeholder="voce@email.com" value={dados.email} onChange={(e) => campo('email', e.target.value)} />
                   </label>
-                  <label className="pedido-largo">Endereço
-                    <input required maxLength={250} autoComplete="street-address" value={dados.endereco} onChange={(e) => campo('endereco', e.target.value)} />
+                  <label className="pedido-largo">Endereço <em className="etiqueta">Opcional</em>
+                    <input maxLength={250} autoComplete="street-address" placeholder="Rua, número, cidade" value={dados.endereco} onChange={(e) => campo('endereco', e.target.value)} />
                   </label>
                 </div>
               </section>

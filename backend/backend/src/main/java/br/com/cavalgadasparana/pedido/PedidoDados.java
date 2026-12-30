@@ -12,10 +12,10 @@ import java.util.List;
 // Corpo do pedido enviado pelo site.
 public record PedidoDados(
 		@NotBlank @Size(max = 120) String nome,
-		@NotBlank String cpf,
-		@NotBlank @Email @Size(max = 150) String email,
+		String cpf, // opcional
+		@Email @Size(max = 150) String email, // opcional
 		@NotBlank String telefone,
-		@NotBlank @Size(max = 250) String endereco,
+		@Size(max = 250) String endereco, // opcional
 		@NotNull @Min(1) @Max(50) Integer ingressos,
 		@Valid @Size(max = 30) List<Item> adicionais,
 		@NotBlank String metodo) {

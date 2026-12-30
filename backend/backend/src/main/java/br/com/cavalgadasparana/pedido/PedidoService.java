@@ -63,11 +63,12 @@ public class PedidoService {
 				.filter(m -> m.codigo().equals(dados.metodo())).findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forma de pagamento indisponível."));
 
-		String cpf = dados.cpf().replaceAll("\\D", "");
-		String telefone = dados.telefone().replaceAll("\\D", "");
-		if (cpf.length() != 11) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF inválido: informe os 11 números.");
+		// CPF, e-mail e endereço são opcionais: vazio vira null. Se o CPF veio, precisa ter 11 números.
+		String cpf = vazioParaNulo(dados.cpf() == null ? null : dados.cpf().replaceAll("\\D", ""));
+		if (cpf != null && cpf.length() != 11) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF inválido: informe os 11 números ou deixe em branco.");
 		}
+		String telefone = dados.telefone().replaceAll("\\D", "");
 		if (telefone.length() < 10 || telefone.length() > 13) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Telefone inválido: informe com DDD.");
 		}
@@ -76,8 +77,8 @@ public class PedidoService {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Não há vagas suficientes para essa quantidade.");
 		}
 
-		Pedido pedido = new Pedido(novoCodigo(), eventoId, dados.nome(), cpf, dados.email(), telefone,
-				dados.endereco(), dados.ingressos(), evento.getPreco(), metodo.codigo());
+		Pedido pedido = new Pedido(novoCodigo(), eventoId, dados.nome(), cpf, vazioParaNulo(dados.email()), telefone,
+				vazioParaNulo(dados.endereco()), dados.ingressos(), evento.getPreco(), metodo.codigo());
 
 		Map<Long, Long> vendidos = adicionaisVendidos(eventoId);
 		Set<Long> repetidos = new HashSet<>();
@@ -99,6 +100,10 @@ public class PedidoService {
 
 		pedidoRepository.save(pedido);
 		return new Criado(pedido, metodo.iniciar(pedido, evento));
+	}
+
+	private String vazioParaNulo(String texto) {
+		return texto == null || texto.isBlank() ? null : texto.trim();
 	}
 
 	private String novoCodigo() {

@@ -292,10 +292,18 @@ p { margin: 0; }
 .pedido-quantidade span { min-width: 20px; text-align: center; font-weight: 600; }
 .pedido-aviso { color: var(--texto-suave); font-size: 0.875rem; margin: 0 0 12px; }
 .pedido-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pedido-campos label, .pedido-largo { display: grid; gap: 6px; font-size: 0.8125rem; font-weight: 500; color: var(--texto-suave); }
+.pedido-campos label, .pedido-largo { display: grid; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--texto); }
 .pedido-largo { grid-column: 1 / -1; }
-.pedido-campos input { font: inherit; font-size: 0.9375rem; color: var(--texto); background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; padding: 11px 14px; min-width: 0; width: 100%; box-sizing: border-box; }
-.pedido-campos input:focus { outline: none; border-color: var(--destaque); }
+.pedido-campos input { font: inherit; font-size: 1rem; font-weight: 400; color: var(--texto); background: var(--superficie); border: 1.5px solid var(--borda); border-radius: 14px; padding: 13px 16px; min-width: 0; width: 100%; box-sizing: border-box; transition: border-color 0.15s, box-shadow 0.15s; }
+.pedido-campos input::placeholder { color: #b8aa9b; }
+.pedido-campos input:hover { border-color: var(--texto-suave); }
+.pedido-campos input:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 4px color-mix(in srgb, var(--destaque) 18%, transparent); }
+/* Bloco dos dados opcionais: mais discreto, separado do obrigatório */
+.pedido-opcionais { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--fundo); }
+.pedido-opcionais label { color: var(--texto-suave); font-weight: 500; }
+/* Etiquetas "Obrigatório" / "Opcional" ao lado do nome do campo */
+.etiqueta { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-style: normal; font-weight: 600; letter-spacing: 0.02em; background: var(--fundo-alt); color: var(--texto-suave); vertical-align: middle; }
+.etiqueta-obrigatorio { background: color-mix(in srgb, var(--destaque) 16%, transparent); color: var(--destaque-hover); }
 .pedido-metodos { display: flex; flex-wrap: wrap; gap: 10px; }
 .pedido-metodo { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--destaque); background: var(--superficie); color: var(--destaque-hover); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
 .pedido-metodo:hover { background: var(--fundo-alt); }

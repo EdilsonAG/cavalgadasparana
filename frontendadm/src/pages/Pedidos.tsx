@@ -53,7 +53,7 @@ export default function Pedidos({ aoMudar }: Props) {
   const filtrados = pedidos.filter((p) => !termo
     || p.codigo.toLowerCase().includes(termo)
     || p.nome.toLowerCase().includes(termo)
-    || (termoNumeros !== '' && p.cpf.includes(termoNumeros)))
+    || (termoNumeros !== '' && ((p.cpf ?? '').includes(termoNumeros) || p.telefone.includes(termoNumeros))))
 
   const pendentes = pedidos.filter((p) => p.status === 'PENDENTE').length
   const aRetirar = pedidos.filter((p) => p.status === 'PAGO').length
@@ -63,7 +63,7 @@ export default function Pedidos({ aoMudar }: Props) {
       <div className="pagina-topo">
         <div>
           <h1>Pedidos</h1>
-          <p className="suave">Quem comprou ingresso e adicionais pelo site. Busque pelo código, nome ou CPF na hora da retirada.</p>
+          <p className="suave">Quem comprou ingresso e adicionais pelo site. Busque pelo código, nome, telefone ou CPF na hora da retirada.</p>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export default function Pedidos({ aoMudar }: Props) {
       <input
         className="busca-pedido"
         type="search"
-        placeholder="Buscar por código, nome ou CPF"
+        placeholder="Buscar por código, nome, telefone ou CPF"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
       />
@@ -102,9 +102,10 @@ export default function Pedidos({ aoMudar }: Props) {
             <div className="pedido-grade">
               <div>
                 <strong>{p.nome}</strong>
-                <p className="suave">CPF {formatarCpf(p.cpf)}</p>
-                <p className="suave">{p.telefone} · {p.email}</p>
-                <p className="suave">{p.endereco}</p>
+                <p className="suave">{p.telefone}</p>
+                {p.cpf && <p className="suave">CPF {formatarCpf(p.cpf)}</p>}
+                {p.email && <p className="suave">{p.email}</p>}
+                {p.endereco && <p className="suave">{p.endereco}</p>}
               </div>
               <div>
                 <p>{p.ingressos}x ingresso ({p.precoIngresso === 0 ? 'grátis' : dinheiro(p.precoIngresso)})</p>

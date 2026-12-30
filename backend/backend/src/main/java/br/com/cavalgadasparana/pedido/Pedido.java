@@ -50,9 +50,9 @@ public class Pedido {
 		this.eventoId = eventoId;
 		this.nome = nome.trim();
 		this.cpf = cpf;
-		this.email = email.trim();
+		this.email = email;
 		this.telefone = telefone;
-		this.endereco = endereco.trim();
+		this.endereco = endereco;
 		this.ingressos = ingressos;
 		this.precoIngresso = precoIngresso;
 		this.metodo = metodo;
