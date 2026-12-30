@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- crina solta, voando para trás -->
-  <path d="M27 20 C19 17 11 19 5 26 C11 25 16 26 19 29 C13 31 9 36 7 43 C12 39 17 38 21 39 C17 44 15 49 15 56 L24 50 Z" fill="#b5733f"/>
-  <!-- cabeça de perfil, olhando para a direita -->
-  <path d="M14 58 C16 46 18 34 25 26 L27 9 L34 19 C39 19 43 23 47 31 L53 41 C55 45 53 50 48 50 L45 49 C43 54 38 54 36 49 C32 50 28 48 26 44 C24 49 24 54 27 58 Z" fill="#5a3e2b"/>
+  <!-- crina em meia-lua, separada da cabeça -->
+  <path d="M30 11 C18 13 10 24 10 36 C10 44 14 50 18 54 C15 46 15 38 18 30 C21 22 25 17 30 11 Z" fill="#b5733f"/>
+  <!-- cabeça e pescoço, olhando para a direita -->
+  <path d="M30 60 C26 52 22 46 22 38 C22 28 26 20 30 16 L28 6 L35 12 L39 8 L41 17 C46 20 50 28 54 38 C56 42 55 46 51 47 L47 46 C44 44 41 44 40 47 C38 52 34 56 30 60 Z" fill="#5a3e2b"/>
   <!-- olho -->
-  <circle cx="38" cy="27" r="1.8" fill="#f6f1ea"/>
+  <circle cx="42" cy="26" r="2" fill="#f6f1ea"/>
 </svg>
