@@ -64,13 +64,13 @@ export default function Evento() {
         <div className="evento-colunas">
           <div className="evento-texto aparecer">
             {slides.length > 0 && (
-              <div className="galeria">
-                <img className="galeria-foto" src={slides[atual]} alt={`${evento.titulo} - foto ${atual + 1}`} />
+              <div className="evento-fotos">
+                <img className="evento-fotos-img"src={slides[atual]} alt={`${evento.titulo} - foto ${atual + 1}`} />
                 {slides.length > 1 && (
                   <>
-                    <button type="button" className="galeria-seta galeria-anterior" aria-label="Foto anterior" onClick={() => mudarFoto(-1)}>‹</button>
-                    <button type="button" className="galeria-seta galeria-proxima" aria-label="Próxima foto" onClick={() => mudarFoto(1)}>›</button>
-                    <div className="galeria-pontos">
+                    <button type="button" className="evento-fotos-seta evento-fotos-anterior" aria-label="Foto anterior" onClick={() => mudarFoto(-1)}>‹</button>
+                    <button type="button" className="evento-fotos-seta evento-fotos-proxima" aria-label="Próxima foto" onClick={() => mudarFoto(1)}>›</button>
+                    <div className="evento-fotos-pontos">
                       {slides.map((_, i) => (
                         <button
                           key={i}
