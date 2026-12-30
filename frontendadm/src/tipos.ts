@@ -13,6 +13,35 @@ export type Evento = {
   imagemUrl: string | null
   status: StatusEvento
   fotos: string[] // galeria do carrossel, além da foto de capa
+  adicionais: Adicional[]
+}
+
+// Item extra vendido com a cavalgada (almoço, bebida...). Sem id = ainda não salvo.
+export type Adicional = {
+  id?: number
+  nome: string
+  preco: number
+  limite: number | null // null = sem limite
+}
+
+export type StatusPedido = 'PENDENTE' | 'PAGO' | 'RETIRADO' | 'CANCELADO'
+
+export type Pedido = {
+  id: number
+  codigo: string
+  eventoTitulo: string
+  nome: string
+  cpf: string
+  email: string
+  telefone: string
+  endereco: string
+  ingressos: number
+  precoIngresso: number
+  total: number
+  metodo: string
+  status: StatusPedido
+  criadoEm: string
+  itens: { nome: string; preco: number; quantidade: number }[]
 }
 
 export type EventoDados = Omit<Evento, 'id'>

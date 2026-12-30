@@ -1,5 +1,6 @@
 package br.com.cavalgadasparana.evento;
 
+import br.com.cavalgadasparana.pedido.PedidoService;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -15,8 +16,11 @@ public class EventoController {
 
 	private final EventoRepository eventoRepository;
 
-	public EventoController(EventoRepository eventoRepository) {
+	private final PedidoService pedidoService;
+
+	public EventoController(EventoRepository eventoRepository, PedidoService pedidoService) {
 		this.eventoRepository = eventoRepository;
+		this.pedidoService = pedidoService;
 	}
 
 	@GetMapping
@@ -31,6 +35,6 @@ public class EventoController {
 	public EventoResposta buscar(@PathVariable Long id) {
 		Evento evento = eventoRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado"));
-		return new EventoResposta(evento);
+		return new EventoResposta(evento, pedidoService.adicionaisVendidos(id));
 	}
 }

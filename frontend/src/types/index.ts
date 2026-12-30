@@ -22,4 +22,32 @@ export type Evento = {
   imagemUrl: string | null
   status: StatusEvento
   fotos?: string[] // galeria do carrossel, além da foto de capa
+  adicionais?: Adicional[] // almoço, bebida...; vazio = não mostra nada
+}
+
+export type Adicional = {
+  id: number
+  nome: string
+  preco: number
+  limite: number | null
+  restantes: number | null // null = sem limite
+}
+
+export type MetodoPagamento = { codigo: string; nome: string }
+
+export type PedidoDados = {
+  nome: string
+  cpf: string
+  email: string
+  telefone: string
+  endereco: string
+  ingressos: number
+  metodo: string
+  adicionais: { adicionalId: number; quantidade: number }[]
+}
+
+export type PedidoCriado = {
+  codigo: string
+  total: number
+  pagamento: { tipo: string; url: string }
 }

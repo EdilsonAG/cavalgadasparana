@@ -1,0 +1,172 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { criarPedido, listarMetodos } from '../services/api'
+import type { Evento, MetodoPagamento, PedidoCriado } from '../types'
+
+const dinheiro = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+type Props = { evento: Evento; aoFechar: () => void }
+
+export default function PopupPedido({ evento, aoFechar }: Props) {
+  const adicionais = evento.adicionais ?? []
+  const [ingressos, setIngressos] = useState(1)
+  const [quantidades, setQuantidades] = useState<Record<number, number>>({})
+  const [dados, setDados] = useState({ nome: '', cpf: '', email: '', telefone: '', endereco: '' })
+  const [metodos, setMetodos] = useState<MetodoPagamento[]>([])
+  const [metodo, setMetodo] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState('')
+  const [criado, setCriado] = useState<PedidoCriado | null>(null)
+
+  useEffect(() => {
+    listarMetodos()
+      .then((lista) => { setMetodos(lista); setMetodo(lista[0]?.codigo ?? '') })
+      .catch(() => setErro('Não foi possível carregar as formas de pagamento.'))
+  }, [])
+
+  // Esc fecha o popup.
+  useEffect(() => {
+    const aoApertar = (e: KeyboardEvent) => { if (e.key === 'Escape') aoFechar() }
+    window.addEventListener('keydown', aoApertar)
+    return () => window.removeEventListener('keydown', aoApertar)
+  }, [aoFechar])
+
+  const total = evento.preco * ingressos
+    + adicionais.reduce((soma, a) => soma + a.preco * (quantidades[a.id] ?? 0), 0)
+
+  function mudarQuantidade(id: number, novo: number, maximo: number | null) {
+    const limitado = Math.max(0, maximo === null ? novo : Math.min(novo, maximo))
+    setQuantidades((atual) => ({ ...atual, [id]: limitado }))
+  }
+
+  function campo(nome: keyof typeof dados, valor: string) {
+    setDados((atual) => ({ ...atual, [nome]: valor }))
+  }
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    setEnviando(true)
+    setErro('')
+    try {
+      const resultado = await criarPedido(evento.id, {
+        ...dados,
+        ingressos,
+        metodo,
+        adicionais: adicionais
+          .filter((a) => (quantidades[a.id] ?? 0) > 0)
+          .map((a) => ({ adicionalId: a.id, quantidade: quantidades[a.id] })),
+      })
+      setCriado(resultado)
+    } catch (e) {
+      setErro((e as Error).message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <div className="pedido-fundo" onClick={aoFechar}>
+      <div className="pedido-popup" role="dialog" aria-modal="true" onClick={(ev) => ev.stopPropagation()}>
+        <header className="pedido-topo">
+          <h2>{criado ? 'Pedido registrado' : 'Seu pedido'}</h2>
+          <button type="button" className="pedido-fechar" aria-label="Fechar" onClick={aoFechar}>×</button>
+        </header>
+
+        {criado ? (
+          <div className="pedido-corpo pedido-pronto">
+            <p>Seu pedido está <strong>salvo no sistema</strong>. No dia, é só chegar e informar o código ou o seu CPF.</p>
+            <div className="pedido-codigo">{criado.codigo}</div>
+            <p className="pedido-total-linha">Total: <strong>{dinheiro(criado.total)}</strong></p>
+            {criado.pagamento.tipo === 'ABRIR_LINK' && (
+              <a className="botao botao-laranja" href={criado.pagamento.url} target="_blank" rel="noreferrer">
+                Continuar no WhatsApp
+              </a>
+            )}
+            <button type="button" className="botao" onClick={aoFechar}>Fechar</button>
+          </div>
+        ) : (
+          <form onSubmit={enviar}>
+            <div className="pedido-corpo">
+              <section>
+                <h3>Ingressos</h3>
+                <div className="pedido-linha">
+                  <span>{evento.titulo}<small>{evento.preco === 0 ? 'Entrada grátis' : dinheiro(evento.preco)} por pessoa</small></span>
+                  <Quantidade valor={ingressos} minimo={1} maximo={Math.min(evento.vagas, 50)} aoMudar={setIngressos} />
+                </div>
+              </section>
+
+              {adicionais.length > 0 && (
+                <section>
+                  <h3>Adicionais</h3>
+                  {adicionais.map((a) => (
+                    <div className="pedido-linha" key={a.id}>
+                      <span>{a.nome}<small>{a.restantes === 0 ? 'Esgotado' : dinheiro(a.preco)}</small></span>
+                      <Quantidade
+                        valor={quantidades[a.id] ?? 0}
+                        minimo={0}
+                        maximo={a.restantes ?? 100}
+                        aoMudar={(n) => mudarQuantidade(a.id, n, a.restantes)}
+                      />
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              <section>
+                <h3>Seus dados</h3>
+                <p className="pedido-aviso">Ficam salvos no sistema para você retirar o pedido no dia.</p>
+                <div className="pedido-campos">
+                  <label>Nome completo
+                    <input required maxLength={120} autoComplete="name" value={dados.nome} onChange={(e) => campo('nome', e.target.value)} />
+                  </label>
+                  <label>CPF
+                    <input required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={dados.cpf} onChange={(e) => campo('cpf', e.target.value)} />
+                  </label>
+                  <label>E-mail
+                    <input required type="email" maxLength={150} autoComplete="email" value={dados.email} onChange={(e) => campo('email', e.target.value)} />
+                  </label>
+                  <label>Telefone (com DDD)
+                    <input required type="tel" maxLength={20} autoComplete="tel" value={dados.telefone} onChange={(e) => campo('telefone', e.target.value)} />
+                  </label>
+                  <label className="pedido-largo">Endereço
+                    <input required maxLength={250} autoComplete="street-address" value={dados.endereco} onChange={(e) => campo('endereco', e.target.value)} />
+                  </label>
+                </div>
+              </section>
+
+              <section>
+                <h3>Pagamento</h3>
+                {metodos.map((m) => (
+                  <label className="pedido-metodo" key={m.codigo}>
+                    <input type="radio" name="metodo" checked={metodo === m.codigo} onChange={() => setMetodo(m.codigo)} />
+                    {m.nome}
+                  </label>
+                ))}
+              </section>
+
+              {erro && <p className="pedido-erro">{erro}</p>}
+            </div>
+
+            <footer className="pedido-rodape">
+              <div className="pedido-total">Total<strong>{dinheiro(total)}</strong></div>
+              <button type="submit" className="botao botao-laranja" disabled={enviando || !metodo}>
+                {enviando ? 'Enviando...' : 'Finalizar pedido'}
+              </button>
+            </footer>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+type QuantidadeProps = { valor: number; minimo: number; maximo: number; aoMudar: (n: number) => void }
+
+function Quantidade({ valor, minimo, maximo, aoMudar }: QuantidadeProps) {
+  return (
+    <div className="pedido-quantidade">
+      <button type="button" aria-label="Diminuir" disabled={valor <= minimo} onClick={() => aoMudar(valor - 1)}>−</button>
+      <span>{valor}</span>
+      <button type="button" aria-label="Aumentar" disabled={valor >= maximo} onClick={() => aoMudar(valor + 1)}>+</button>
+    </div>
+  )
+}

@@ -3,6 +3,7 @@ package br.com.cavalgadasparana.adm;
 import br.com.cavalgadasparana.evento.Evento;
 import br.com.cavalgadasparana.evento.EventoRepository;
 import br.com.cavalgadasparana.evento.EventoResposta;
+import br.com.cavalgadasparana.pedido.PedidoRepository;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,9 +33,13 @@ public class AdmController {
 	private final EventoRepository eventoRepository;
 	private final LogAlteracaoRepository logRepository;
 
-	public AdmController(EventoRepository eventoRepository, LogAlteracaoRepository logRepository) {
+	private final PedidoRepository pedidoRepository;
+
+	public AdmController(EventoRepository eventoRepository, LogAlteracaoRepository logRepository,
+			PedidoRepository pedidoRepository) {
 		this.eventoRepository = eventoRepository;
 		this.logRepository = logRepository;
+		this.pedidoRepository = pedidoRepository;
 	}
 
 	@GetMapping("/eu")
@@ -102,6 +107,10 @@ public class AdmController {
 	@Transactional
 	public void excluir(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
 		Evento evento = buscar(id);
+		if (pedidoRepository.existsByEventoId(id)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Esta cavalgada já tem pedidos. Mude o status para Encerrado em vez de excluir.");
+		}
 		eventoRepository.delete(evento);
 		registrar(token, "EXCLUIU", evento, "Excluiu a cavalgada \"" + evento.getTitulo() + "\"");
 	}
@@ -119,6 +128,7 @@ public class AdmController {
 	private void preencher(Evento evento, EventoDados d) {
 		evento.preencher(d.titulo(), d.descricao(), d.data(), d.horario(), d.local(), d.cidade(), d.preco(),
 				d.vagas(), d.imagemUrl(), d.status(), d.fotos());
+		evento.definirAdicionais(d.adicionais());
 	}
 
 	private void registrar(Jwt token, String acao, Evento evento, String descricao) {

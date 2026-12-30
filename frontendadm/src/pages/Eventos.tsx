@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { chamarApi, enviarFoto } from '../autenticacao'
-import type { Evento, EventoDados, StatusEvento } from '../tipos'
+import type { Adicional, Evento, EventoDados, StatusEvento } from '../tipos'
 
 const vazio: EventoDados = {
   titulo: '', descricao: '', data: '', horario: '07:00', local: '', cidade: '',
-  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO', fotos: [],
+  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO', fotos: [], adicionais: [],
 }
 
 const nomeStatus: Record<StatusEvento, string> = { ABERTO: 'Aberto', ESGOTADO: 'Esgotado', ENCERRADO: 'Encerrado' }
@@ -61,7 +61,7 @@ export default function Eventos({ aoMudar }: Props) {
   function abrirEdicao(evento: Evento) {
     const { id, ...dados } = evento
     setErroForm('')
-    setEditando({ id, dados: { ...dados, horario: dados.horario.slice(0, 5), imagemUrl: dados.imagemUrl ?? '', fotos: dados.fotos ?? [] } })
+    setEditando({ id, dados: { ...dados, horario: dados.horario.slice(0, 5), imagemUrl: dados.imagemUrl ?? '', fotos: dados.fotos ?? [], adicionais: dados.adicionais ?? [] } })
   }
 
   function abrirNovo() {
@@ -114,6 +114,10 @@ export default function Eventos({ aoMudar }: Props) {
       setEnviandoFoto(false)
       if (seletorGaleria.current) seletorGaleria.current.value = ''
     }
+  }
+
+  function mudarAdicional(indice: number, mudanca: Partial<Adicional>) {
+    campo('adicionais', (editando?.dados.adicionais ?? []).map((a, i) => (i === indice ? { ...a, ...mudanca } : a)))
   }
 
   function moverFotoGaleria(indice: number, passo: -1 | 1) {
@@ -172,6 +176,7 @@ export default function Eventos({ aoMudar }: Props) {
   async function excluir(evento: Evento) {
     if (!window.confirm(`Excluir "${evento.titulo}"? Isso não pode ser desfeito.`)) return
     const resposta = await chamarApi(`/api/admin/eventos/${evento.id}`, { method: 'DELETE' }).catch(() => null)
+    if (resposta?.status === 409) return aoMudar('Esta cavalgada já tem pedidos. Mude o status para Encerrado.')
     if (!resposta || !resposta.ok) return aoMudar('Não foi possível excluir.')
     aoMudar('Cavalgada excluída.')
     carregar()
@@ -346,6 +351,26 @@ export default function Eventos({ aoMudar }: Props) {
                   </select>
                 </label>
               </div>
+              <div>
+                <span className="rotulo">Adicionais <small>(almoço, bebida... — sem itens, o site não mostra nada)</small></span>
+                {editando.dados.adicionais.length > 0 && (
+                  <div className="adicional-cabecalho">
+                    <span>Nome</span><span>Valor (R$)</span><span>Limite</span><span />
+                  </div>
+                )}
+                {editando.dados.adicionais.map((a, i) => (
+                  <div className="adicional-linha" key={a.id ?? `novo-${i}`}>
+                    <input required maxLength={80} placeholder="Ex.: Almoço" aria-label="Nome do adicional" value={a.nome} onChange={(e) => mudarAdicional(i, { nome: e.target.value })} />
+                    <input required type="number" min={0} step="0.01" aria-label="Valor" value={a.preco} onChange={(e) => mudarAdicional(i, { preco: Number(e.target.value) })} />
+                    <input type="number" min={1} step={1} placeholder="Sem limite" aria-label="Limite de quantidade" value={a.limite ?? ''} onChange={(e) => mudarAdicional(i, { limite: e.target.value === '' ? null : Number(e.target.value) })} />
+                    <button type="button" className="adicional-remover" aria-label="Remover adicional" onClick={() => campo('adicionais', editando.dados.adicionais.filter((_, j) => j !== i))}>×</button>
+                  </div>
+                ))}
+                <button type="button" className="link adicional-novo" disabled={editando.dados.adicionais.length >= 30} onClick={() => campo('adicionais', [...editando.dados.adicionais, { nome: '', preco: 0, limite: null }])}>
+                  + Adicionar item
+                </button>
+              </div>
+
               {erroForm && <p className="erro">{erroForm}</p>}
             </div>
 

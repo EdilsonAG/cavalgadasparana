@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { chamarApi, keycloak } from './autenticacao'
 import Eventos from './pages/Eventos'
 import Historico from './pages/Historico'
+import Pedidos from './pages/Pedidos'
 import SiteConteudo from './pages/SiteConteudo'
 
-type Tela = 'eventos' | 'site' | 'historico'
+type Tela = 'eventos' | 'pedidos' | 'site' | 'historico'
 
 export default function App() {
   const [tela, setTela] = useState<Tela>('eventos')
@@ -54,6 +55,10 @@ export default function App() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
             Cavalgadas
           </button>
+          <button className={tela === 'pedidos' ? 'ativo' : ''} onClick={() => setTela('pedidos')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l1 4v12H5V8z" /><path d="M9 11a3 3 0 0 0 6 0" /></svg>
+            Pedidos
+          </button>
           <button className={tela === 'site' ? 'ativo' : ''} onClick={() => setTela('site')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M9 9v11" /></svg>
             Site
@@ -72,7 +77,8 @@ export default function App() {
 
       <main>
         {tela === 'eventos' && <Eventos aoMudar={setAviso} />}
-        {tela === 'site' && <SiteConteudo aoMudar={setAviso} />}
+        {tela === 'pedidos' && <Pedidos aoMudar={setAviso} />}
+        {tela === 'site' &&<SiteConteudo aoMudar={setAviso} />}
         {tela === 'historico' && <Historico />}
       </main>
 

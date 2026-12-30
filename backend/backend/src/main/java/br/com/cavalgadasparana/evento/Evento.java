@@ -1,5 +1,6 @@
 package br.com.cavalgadasparana.evento;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -11,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Entity
 public class Evento {
@@ -50,6 +53,26 @@ public class Evento {
 	@OrderColumn(name = "ordem")
 	@Column(name = "url")
 	private List<String> fotos = new ArrayList<>();
+
+	// Adicionais (almoço, bebida...) na ordem em que o adm cadastrou.
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "evento_id", nullable = false)
+	@OrderColumn(name = "ordem")
+	private List<Adicional> adicionais = new ArrayList<>();
+
+	// Atualiza os que vieram com id, cria os novos e remove os que não vieram.
+	public void definirAdicionais(List<AdicionalDados> dados) {
+		Map<Long, Adicional> existentes = new LinkedHashMap<>();
+		adicionais.forEach(a -> existentes.put(a.getId(), a));
+		List<Adicional> novos = new ArrayList<>();
+		for (AdicionalDados d : dados == null ? List.<AdicionalDados>of() : dados) {
+			Adicional adicional = d.id() != null && existentes.containsKey(d.id()) ? existentes.get(d.id()) : new Adicional();
+			adicional.preencher(d.nome(), d.preco(), d.limite());
+			novos.add(adicional);
+		}
+		adicionais.clear();
+		adicionais.addAll(novos);
+	}
 
 	public void preencher(String titulo, String descricao, LocalDate data, LocalTime horario, String local,
 			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status, List<String> fotos) {
@@ -83,6 +106,8 @@ public class Evento {
 		campos.put("foto", String.valueOf(imagemUrl));
 		campos.put("status", String.valueOf(status));
 		campos.put("galeria", fotos.size() + " fotos: " + String.join(", ", fotos));
+		campos.put("adicionais", adicionais.stream().map(a -> a.getNome() + " R$ " + a.getPreco()
+				+ (a.getLimite() == null ? "" : " (limite " + a.getLimite() + ")")).collect(Collectors.joining(", ")));
 		return campos;
 	}
 
@@ -100,4 +125,5 @@ public class Evento {
 	public String getImagemUrl() { return imagemUrl; }
 	public Status getStatus() { return status; }
 	public List<String> getFotos() { return fotos; }
+	public List<Adicional> getAdicionais() { return adicionais; }
 }

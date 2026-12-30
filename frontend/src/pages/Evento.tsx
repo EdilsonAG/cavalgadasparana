@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
-import { buscarEvento, listarEventos, useSite } from '../services/api'
+import PopupPedido from '../components/PopupPedido'
+import { buscarEvento, listarEventos } from '../services/api'
 import type { Evento as EventoTipo } from '../types'
 
 export default function Evento() {
   const { id } = useParams()
-  const site = useSite()
   const [evento, setEvento] = useState<EventoTipo | null>(null)
   const [outros, setOutros] = useState<EventoTipo[]>([])
   const [erro, setErro] = useState('')
   const [atual, setAtual] = useState(0)
+  const [pedidoAberto, setPedidoAberto] = useState(false)
   const ultimaTroca = useRef(Date.now())
   const pausadoAte = useRef(0)
   const mouseEmCima = useRef(false)
@@ -31,6 +32,12 @@ export default function Evento() {
     }, 500)
     return () => clearInterval(relogio)
   }, [totalFotos])
+
+  // Ao fechar, recarrega o evento: as quantidades restantes dos adicionais podem ter mudado.
+  const fecharPedido = useCallback(() => {
+    setPedidoAberto(false)
+    if (id) buscarEvento(id).then(setEvento).catch(() => {})
+  }, [id])
 
   function irPara(indice: number) {
     ultimaTroca.current = Date.now()
@@ -66,8 +73,7 @@ export default function Evento() {
   const horario = evento.horario.slice(0, 5)
   const gratis = evento.preco === 0
   const preco = gratis ? 'Entrada grátis' : evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-  const mensagem = `Olá! Quero participar da cavalgada ${evento.titulo} do dia ${data}.`
-  const link = `https://wa.me/${site?.whatsapp ?? ''}?text=${encodeURIComponent(mensagem)}`
+  const adicionais = evento.adicionais ?? []
 
   return (
     <>
@@ -129,10 +135,23 @@ export default function Evento() {
               <div><dt>Preço</dt><dd className={gratis ? 'texto-gratis' : ''}>{preco}</dd></div>
               <div><dt>Vagas</dt><dd>{evento.vagas}</dd></div>
             </dl>
+            {adicionais.length > 0 && (
+              <div className="evento-adicionais">
+                <h3>Adicionais</h3>
+                <ul>
+                  {adicionais.map((a) => (
+                    <li key={a.id}>
+                      <span>{a.nome}</span>
+                      <strong>{a.restantes === 0 ? 'Esgotado' : a.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="compra">
               <p className={gratis ? 'compra-preco texto-gratis' : 'compra-preco'}>{preco}</p>
-              {evento.status === 'ABERTO' && site ? (
-                <a href={link} className="botao botao-laranja" target="_blank" rel="noreferrer">Quero participar</a>
+              {evento.status === 'ABERTO' ? (
+                <button type="button" className="botao botao-laranja" onClick={() => setPedidoAberto(true)}>Quero participar</button>
               ) : (
                 <button className="botao" disabled>Quero participar</button>
               )}
@@ -155,6 +174,8 @@ export default function Evento() {
           </section>
         )}
       </div>
+
+      {pedidoAberto && <PopupPedido evento={evento} aoFechar={fecharPedido} />}
     </>
   )
 }

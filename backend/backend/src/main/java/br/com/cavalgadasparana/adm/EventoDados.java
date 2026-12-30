@@ -1,6 +1,8 @@
 package br.com.cavalgadasparana.adm;
 
+import br.com.cavalgadasparana.evento.AdicionalDados;
 import br.com.cavalgadasparana.evento.Evento;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -22,5 +24,6 @@ public record EventoDados(
 		@NotNull @PositiveOrZero Integer vagas,
 		@Size(max = 300) String imagemUrl,
 		@NotNull Evento.Status status,
-		@Size(max = 20) List<@Size(max = 300) String> fotos) {
+		@Size(max = 20) List<@Size(max = 300) String> fotos,
+		@Valid @Size(max = 30) List<AdicionalDados> adicionais) {
 }
