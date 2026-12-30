@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
 import PopupPedido from '../components/PopupPedido'
+import Seo from '../components/Seo'
+import { SITE_URL } from '../config'
 import { buscarEvento, listarEventos } from '../services/api'
 import type { Evento as EventoTipo } from '../types'
 
@@ -75,8 +77,40 @@ export default function Evento() {
   const preco = gratis ? 'Entrada grátis' : evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   const adicionais = evento.adicionais ?? []
 
+  const resumo = `${evento.titulo}: cavalgada em ${evento.cidade}, Paraná, dia ${data} às ${horario}. ${evento.descricao}`
+  const dadosEstruturados = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: evento.titulo,
+    description: evento.descricao,
+    startDate: `${evento.data}T${evento.horario.slice(0, 5)}:00-03:00`,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: evento.local,
+      address: { '@type': 'PostalAddress', addressLocality: evento.cidade, addressRegion: 'PR', addressCountry: 'BR' },
+    },
+    image: evento.imagemUrl ? [evento.imagemUrl] : undefined,
+    organizer: { '@type': 'Organization', name: 'Cavalgadas Paraná', url: SITE_URL },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE_URL}/agenda/${evento.id}`,
+      price: evento.preco,
+      priceCurrency: 'BRL',
+      availability: evento.status === 'ABERTO' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+    },
+  }
+
   return (
     <>
+      <Seo
+        titulo={`${evento.titulo} - Cavalgada em ${evento.cidade}, PR | Cavalgadas Paraná`}
+        descricao={resumo.length > 155 ? resumo.slice(0, 152) + '...' : resumo}
+        caminho={`/agenda/${evento.id}`}
+        imagem={evento.imagemUrl ?? undefined}
+        jsonLd={dadosEstruturados}
+      />
       <CabecalhoPagina foto={evento.imagemUrl ?? ''} titulo={evento.titulo} subtitulo={`${evento.cidade} · ${dataLonga}`} />
 
       <div className="conteudo">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CartaoEvento from '../components/CartaoEvento'
+import Seo from '../components/Seo'
 import { listarEventos, useSite } from '../services/api'
 import type { Evento } from '../types'
 
@@ -32,14 +33,19 @@ export default function Home() {
 
   return (
     <>
+      <Seo
+        titulo="Cavalgadas no Paraná: agenda, ingressos e próximas datas | Cavalgadas Paraná"
+        descricao="Cavalgadas no Paraná: veja a agenda com datas, cidades e preços e garanta sua vaga. Passeios a cavalo com guia, café tropeiro e cavalo manso para iniciantes."
+        caminho="/"
+      />
       <section className="hero">
         <picture>
           <source media="(max-width: 768px)" srcSet={imagens.heroCelular} />
-          <img src={imagens.heroDesktop} alt="Cavaleiros em trilha no interior do Paraná" className="hero-foto" />
+          <img src={imagens.heroDesktop} alt="Cavalgada no Paraná: cavaleiros em trilha pelo interior" className="hero-foto" />
         </picture>
         <div className="conteudo hero-texto aparecer">
-          <h1>Cavalgadas pelo interior do Paraná.</h1>
-          <p>Saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.</p>
+          <h1>Cavalgadas no Paraná</h1>
+          <p>Agenda de cavalgadas pelo interior do Paraná: saída cedo, café tropeiro no pouso e prosa boa na volta. Cavalo manso para quem nunca montou.</p>
           <div className="hero-botoes">
             <Link to="/agenda" className="botao botao-laranja">Próximas datas</Link>
             {site && (
@@ -70,7 +76,7 @@ export default function Home() {
 
       <section className="conteudo secao aparecer">
         <div className="secao-titulo">
-          <h2>Próximas cavalgadas</h2>
+          <h2>Próximas cavalgadas no Paraná</h2>
           <Link to="/agenda" className="link-seta">Ver tudo</Link>
         </div>
         {erro && <p className="erro">{erro}</p>}
@@ -85,23 +91,27 @@ export default function Home() {
       <div className="faixa-alt">
         <section className="conteudo secao sobre aparecer" id="sobre">
           <div>
-            <h2>Gente do campo, estrada de terra.</h2>
+            <h2>Cavalgadas no Paraná com gente do campo</h2>
             <p>
-              A gente cavalga pelas serras, campos e fazendas do Paraná. Cada saída tem guia que conhece o
-              caminho, cavalo bem tratado e parada para o café tropeiro.
+              A Cavalgadas Paraná organiza cavalgadas pelas serras, campos e fazendas do Paraná. Cada saída
+              tem guia que conhece o caminho, cavalo bem tratado e parada para o café tropeiro.
             </p>
             <p>Quem nunca montou vem sem medo. Quem já é do ramo também é bem-vindo.</p>
+            <p>
+              Veja a <Link to="/agenda">agenda de cavalgadas no Paraná</Link>, escolha a cidade e a data e
+              reserve sua vaga.
+            </p>
           </div>
           <div className="sobre-fotos">
-            <img src={fotos[1]} alt="Cavalo no campo" className="foto-grande" loading="lazy" />
-            <img src={fotos[2]} alt="Cavaleiro na estrada" className="foto-pequena" loading="lazy" />
+            <img src={fotos[1]} alt="Cavalo no campo durante cavalgada no Paraná" className="foto-grande" loading="lazy" />
+            <img src={fotos[2]} alt="Cavaleiro na estrada de terra em cavalgada no Paraná" className="foto-pequena" loading="lazy" />
           </div>
         </section>
       </div>
 
       <section className="conteudo secao galeria-secao aparecer">
         <div className="secao-titulo">
-          <h2>Pelo caminho</h2>
+          <h2>Fotos das cavalgadas no Paraná</h2>
         </div>
         <div className="galeria carrossel">
           {fotos.map((foto) => (

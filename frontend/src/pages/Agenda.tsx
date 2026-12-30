@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import CartaoEvento from '../components/CartaoEvento'
+import Seo from '../components/Seo'
 import { listarEventos } from '../services/api'
 import type { Evento } from '../types'
 
@@ -33,7 +34,12 @@ export default function Agenda() {
 
   return (
     <>
-      <CabecalhoPagina foto={foto} titulo="Agenda" subtitulo="Próximas saídas" />
+      <Seo
+        titulo="Agenda de Cavalgadas no Paraná: datas, cidades e preços | Cavalgadas Paraná"
+        descricao="Agenda de cavalgadas no Paraná atualizada: confira as próximas datas, cidades, horários e preços e reserve sua vaga."
+        caminho="/agenda"
+      />
+      <CabecalhoPagina foto={foto} titulo="Agenda de cavalgadas no Paraná" subtitulo="Próximas saídas, datas e cidades" />
 
       <div className="conteudo conteudo-pagina fim-pagina">
         <div className="filtros">
