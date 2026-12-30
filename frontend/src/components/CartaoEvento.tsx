@@ -5,7 +5,8 @@ export default function CartaoEvento({ evento }: { evento: Evento }) {
   const dataEvento = new Date(evento.data + 'T00:00:00')
   const dia = dataEvento.getDate()
   const mes = dataEvento.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
-  const preco = evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const gratis = evento.preco === 0
+  const preco = gratis ? 'Entrada grátis' : evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
   return (
     <Link to={`/agenda/${evento.id}`} className="cartao">
@@ -28,7 +29,7 @@ export default function CartaoEvento({ evento }: { evento: Evento }) {
       <div className="chips">
         <span className="chip">{evento.cidade}</span>
         <span className="chip">{evento.horario.slice(0, 5)}</span>
-        <span className="chip">{preco}</span>
+        <span className={gratis ? 'chip chip-gratis' : 'chip'}>{preco}</span>
       </div>
     </Link>
   )

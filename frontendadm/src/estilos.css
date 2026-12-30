@@ -186,6 +186,20 @@ main { padding: 48px 48px 80px; max-width: 1200px; width: 100%; }
 .foto-envio img { width: 100%; height: 100%; object-fit: cover; }
 .foto-envio p { color: var(--texto-suave); font-weight: 500; display: grid; gap: 4px; }
 .foto-envio small { font-size: 0.75rem; font-weight: 400; }
+.rotulo small { font-weight: 400; }
+.galeria-adm { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.galeria-item { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--fundo-alt); }
+.galeria-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria-item button { border: 0; cursor: pointer; font: inherit; }
+.galeria-trocar { position: absolute; left: 6px; bottom: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 0.75rem; font-weight: 500; color: var(--texto); }
+.galeria-remover { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--vermelho); font-size: 1.125rem; line-height: 1; }
+.galeria-remover:hover { background: var(--vermelho); color: var(--superficie); }
+.galeria-ordem { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; }
+.galeria-ordem button { width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--texto); line-height: 1; }
+.galeria-ordem button:disabled { opacity: 0.4; cursor: default; }
+.galeria-adicionar { aspect-ratio: 4 / 3; border: 2px dashed var(--borda); border-radius: 12px; background: var(--fundo); color: var(--texto-suave); font: inherit; font-weight: 500; cursor: pointer; }
+.galeria-adicionar:hover:not(:disabled) { border-color: var(--destaque); background: var(--fundo-alt); }
+.galeria-adicionar:disabled { cursor: default; opacity: 0.6; }
 .foto-botoes { display: flex; gap: 16px; margin-top: 8px; }
 .link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--destaque-hover); cursor: pointer; }
 .link:hover { text-decoration: underline; }

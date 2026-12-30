@@ -1,16 +1,24 @@
 package br.com.cavalgadasparana.evento;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Entity
@@ -36,8 +44,19 @@ public class Evento {
 	@Enumerated(EnumType.STRING)
 	private Status status;
 
+	// Galeria do carrossel da página do evento; a posição na lista é a ordem.
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "evento_foto", joinColumns = @JoinColumn(name = "evento_id"))
+	@OrderColumn(name = "ordem")
+	@Column(name = "url")
+	private List<String> fotos = new ArrayList<>();
+
 	public void preencher(String titulo, String descricao, LocalDate data, LocalTime horario, String local,
-			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status) {
+			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status, List<String> fotos) {
+		this.fotos.clear();
+		if (fotos != null) {
+			fotos.stream().filter(f -> f != null && !f.isBlank()).map(String::trim).forEach(this.fotos::add);
+		}
 		this.titulo = titulo.trim();
 		this.descricao = descricao.trim();
 		this.data = data;
@@ -63,6 +82,7 @@ public class Evento {
 		campos.put("vagas", String.valueOf(vagas));
 		campos.put("foto", String.valueOf(imagemUrl));
 		campos.put("status", String.valueOf(status));
+		campos.put("galeria", fotos.size() + " fotos: " + String.join(", ", fotos));
 		return campos;
 	}
 
@@ -79,4 +99,5 @@ public class Evento {
 	public Integer getVagas() { return vagas; }
 	public String getImagemUrl() { return imagemUrl; }
 	public Status getStatus() { return status; }
+	public List<String> getFotos() { return fotos; }
 }

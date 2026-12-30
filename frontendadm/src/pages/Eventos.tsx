@@ -4,7 +4,7 @@ import type { Evento, EventoDados, StatusEvento } from '../tipos'
 
 const vazio: EventoDados = {
   titulo: '', descricao: '', data: '', horario: '07:00', local: '', cidade: '',
-  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO',
+  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO', fotos: [],
 }
 
 const nomeStatus: Record<StatusEvento, string> = { ABERTO: 'Aberto', ESGOTADO: 'Esgotado', ENCERRADO: 'Encerrado' }
@@ -32,6 +32,9 @@ export default function Eventos({ aoMudar }: Props) {
   const [enviandoFoto, setEnviandoFoto] = useState(false)
   const [erroForm, setErroForm] = useState('')
   const seletorFoto = useRef<HTMLInputElement>(null)
+  const seletorGaleria = useRef<HTMLInputElement>(null)
+  // posição da foto da galeria que está sendo trocada; null = adicionando novas
+  const trocandoIndice = useRef<number | null>(null)
 
   async function carregar() {
     try {
@@ -58,7 +61,7 @@ export default function Eventos({ aoMudar }: Props) {
   function abrirEdicao(evento: Evento) {
     const { id, ...dados } = evento
     setErroForm('')
-    setEditando({ id, dados: { ...dados, horario: dados.horario.slice(0, 5), imagemUrl: dados.imagemUrl ?? '' } })
+    setEditando({ id, dados: { ...dados, horario: dados.horario.slice(0, 5), imagemUrl: dados.imagemUrl ?? '', fotos: dados.fotos ?? [] } })
   }
 
   function abrirNovo() {
@@ -82,6 +85,47 @@ export default function Eventos({ aoMudar }: Props) {
       setEnviandoFoto(false)
       if (seletorFoto.current) seletorFoto.current.value = ''
     }
+  }
+
+  function escolherGaleria(indice: number | null) {
+    trocandoIndice.current = indice
+    seletorGaleria.current?.click()
+  }
+
+  // Envia as fotos escolhidas: uma troca a foto clicada, várias são adicionadas ao fim da galeria.
+  async function enviarGaleria(arquivos: FileList | null) {
+    if (!arquivos || arquivos.length === 0) return
+    const indice = trocandoIndice.current
+    setEnviandoFoto(true)
+    setErroForm('')
+    try {
+      const urls: string[] = []
+      for (const arquivo of Array.from(arquivos)) urls.push(await enviarFoto(arquivo))
+      setEditando((atual) => {
+        if (!atual) return atual
+        const fotos = [...atual.dados.fotos]
+        if (indice !== null) fotos[indice] = urls[0]
+        else fotos.push(...urls)
+        return { ...atual, dados: { ...atual.dados, fotos } }
+      })
+    } catch (e) {
+      setErroForm((e as Error).message)
+    } finally {
+      setEnviandoFoto(false)
+      if (seletorGaleria.current) seletorGaleria.current.value = ''
+    }
+  }
+
+  function moverFotoGaleria(indice: number, passo: -1 | 1) {
+    const fotos = [...(editando?.dados.fotos ?? [])]
+    const destino = indice + passo
+    if (destino < 0 || destino >= fotos.length) return
+    ;[fotos[indice], fotos[destino]] = [fotos[destino], fotos[indice]]
+    campo('fotos', fotos)
+  }
+
+  function removerFotoGaleria(indice: number) {
+    campo('fotos', (editando?.dados.fotos ?? []).filter((_, i) => i !== indice))
   }
 
   // Troca o card de lugar com o vizinho e já salva a nova ordem.
@@ -181,7 +225,7 @@ export default function Eventos({ aoMudar }: Props) {
                 <h3>{e.titulo}</h3>
                 <p className="suave">{e.cidade} · {e.horario.slice(0, 5)} · {ano}</p>
                 <div className="cartao-linha">
-                  <strong>{dinheiro(e.preco)}</strong>
+                  <strong className={e.preco === 0 ? 'texto-gratis' : ''}>{e.preco === 0 ? 'Entrada grátis' : dinheiro(e.preco)}</strong>
                   <span className="suave">{e.vagas} vagas</span>
                 </div>
               </div>
@@ -230,6 +274,34 @@ export default function Eventos({ aoMudar }: Props) {
                 )}
               </div>
 
+              <div>
+                <span className="rotulo">Fotos do carrossel <small>(aparecem na página da cavalgada, depois da foto de capa)</small></span>
+                <div className="galeria-adm">
+                  {editando.dados.fotos.map((url, i) => (
+                    <div className="galeria-item" key={url + i}>
+                      <img src={url} alt={`Foto ${i + 1}`} />
+                      <button type="button" className="galeria-trocar" onClick={() => escolherGaleria(i)}>Trocar</button>
+                      <button type="button" className="galeria-remover" aria-label="Excluir foto" onClick={() => removerFotoGaleria(i)}>×</button>
+                      <div className="galeria-ordem">
+                        <button type="button" aria-label="Mover para antes" disabled={i === 0} onClick={() => moverFotoGaleria(i, -1)}>‹</button>
+                        <button type="button" aria-label="Mover para depois" disabled={i === editando.dados.fotos.length - 1} onClick={() => moverFotoGaleria(i, 1)}>›</button>
+                      </div>
+                    </div>
+                  ))}
+                  <button type="button" className="galeria-adicionar" disabled={enviandoFoto || editando.dados.fotos.length >= 20} onClick={() => escolherGaleria(null)}>
+                    {enviandoFoto ? 'Enviando...' : '+ Adicionar fotos'}
+                  </button>
+                </div>
+                <input
+                  ref={seletorGaleria}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  multiple
+                  hidden
+                  onChange={(ev) => enviarGaleria(ev.target.files)}
+                />
+              </div>
+
               <label>Título
                 <input required maxLength={150} value={editando.dados.titulo} onChange={(e) => campo('titulo', e.target.value)} />
               </label>
@@ -255,6 +327,13 @@ export default function Eventos({ aoMudar }: Props) {
               <div className="tres-colunas">
                 <label>Preço (R$)
                   <input required type="number" min={0} step="0.01" value={editando.dados.preco} onChange={(e) => campo('preco', Number(e.target.value))} />
+                  <button
+                    type="button"
+                    className={`botao-gratis ${editando.dados.preco === 0 ? 'ativo' : ''}`}
+                    onClick={() => campo('preco', 0)}
+                  >
+                    {editando.dados.preco === 0 ? '✓ Entrada grátis' : 'Entrada grátis'}
+                  </button>
                 </label>
                 <label>Vagas
                   <input required type="number" min={0} step={1} value={editando.dados.vagas} onChange={(e) => campo('vagas', Number(e.target.value))} />

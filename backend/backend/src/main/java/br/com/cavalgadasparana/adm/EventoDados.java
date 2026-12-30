@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 // Corpo do cadastro/edição de cavalgada enviado pelo adm.
 public record EventoDados(
@@ -20,5 +21,6 @@ public record EventoDados(
 		@NotNull @PositiveOrZero BigDecimal preco,
 		@NotNull @PositiveOrZero Integer vagas,
 		@Size(max = 300) String imagemUrl,
-		@NotNull Evento.Status status) {
+		@NotNull Evento.Status status,
+		@Size(max = 20) List<@Size(max = 300) String> fotos) {
 }

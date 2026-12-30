@@ -12,6 +12,7 @@ export type Evento = {
   vagas: number
   imagemUrl: string | null
   status: StatusEvento
+  fotos: string[] // galeria do carrossel, além da foto de capa
 }
 
 export type EventoDados = Omit<Evento, 'id'>

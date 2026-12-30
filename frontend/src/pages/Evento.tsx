@@ -11,8 +11,10 @@ export default function Evento() {
   const [evento, setEvento] = useState<EventoTipo | null>(null)
   const [outros, setOutros] = useState<EventoTipo[]>([])
   const [erro, setErro] = useState('')
+  const [atual, setAtual] = useState(0)
 
   useEffect(() => {
+    setAtual(0)
     buscarEvento(id!)
       .then(setEvento)
       .catch((e: Error) => setErro(e.message))
@@ -33,11 +35,16 @@ export default function Evento() {
   }
   if (!evento) return <CabecalhoPagina foto="" titulo="Carregando..." />
 
+  // A foto de capa vem primeiro, depois as fotos da galeria.
+  const slides = [evento.imagemUrl, ...evento.fotos].filter((f): f is string => !!f)
+  const mudarFoto = (passo: number) => setAtual((atual + passo + slides.length) % slides.length)
+
   const dataEvento = new Date(evento.data + 'T00:00:00')
   const data = dataEvento.toLocaleDateString('pt-BR')
   const dataLonga = dataEvento.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
   const horario = evento.horario.slice(0, 5)
-  const preco = evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const gratis = evento.preco === 0
+  const preco = gratis ? 'Entrada grátis' : evento.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   const mensagem = `Olá! Quero participar da cavalgada ${evento.titulo} do dia ${data}.`
   const link = `https://wa.me/${site?.whatsapp ?? ''}?text=${encodeURIComponent(mensagem)}`
 
@@ -56,6 +63,28 @@ export default function Evento() {
 
         <div className="evento-colunas">
           <div className="evento-texto aparecer">
+            {slides.length > 0 && (
+              <div className="galeria">
+                <img className="galeria-foto" src={slides[atual]} alt={`${evento.titulo} - foto ${atual + 1}`} />
+                {slides.length > 1 && (
+                  <>
+                    <button type="button" className="galeria-seta galeria-anterior" aria-label="Foto anterior" onClick={() => mudarFoto(-1)}>‹</button>
+                    <button type="button" className="galeria-seta galeria-proxima" aria-label="Próxima foto" onClick={() => mudarFoto(1)}>›</button>
+                    <div className="galeria-pontos">
+                      {slides.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          aria-label={`Ver foto ${i + 1}`}
+                          className={i === atual ? 'ativo' : ''}
+                          onClick={() => setAtual(i)}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             <p>{evento.descricao}</p>
           </div>
 
@@ -64,11 +93,11 @@ export default function Evento() {
               <div><dt>Data</dt><dd>{data}</dd></div>
               <div><dt>Horário</dt><dd>{horario}</dd></div>
               <div><dt>Local</dt><dd>{evento.local}, {evento.cidade}</dd></div>
-              <div><dt>Preço</dt><dd>{preco}</dd></div>
+              <div><dt>Preço</dt><dd className={gratis ? 'texto-gratis' : ''}>{preco}</dd></div>
               <div><dt>Vagas</dt><dd>{evento.vagas}</dd></div>
             </dl>
             <div className="compra">
-              <p className="compra-preco">{preco}</p>
+              <p className={gratis ? 'compra-preco texto-gratis' : 'compra-preco'}>{preco}</p>
               {evento.status === 'ABERTO' && site ? (
                 <a href={link} className="botao botao-laranja" target="_blank" rel="noreferrer">Quero participar</a>
               ) : (
