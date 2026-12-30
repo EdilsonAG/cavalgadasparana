@@ -305,7 +305,8 @@ p { margin: 0; }
 .pedido-opcionais { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--fundo); }
 .pedido-opcionais label { color: var(--texto-suave); font-weight: 500; }
 /* Etiquetas "Obrigatório" / "Opcional" ao lado do nome do campo */
-.etiqueta { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-style: normal; font-weight: 600; letter-spacing: 0.02em; background: var(--fundo-alt); color: var(--texto-suave); vertical-align: middle; }
+.campo-titulo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-style: normal; font-weight: 600; letter-spacing: 0.02em; background: var(--fundo-alt); color: var(--texto-suave); vertical-align: middle; }
 .etiqueta-obrigatorio { background: color-mix(in srgb, var(--destaque) 16%, transparent); color: var(--destaque-hover); }
 .pedido-metodos { display: flex; flex-wrap: wrap; gap: 10px; }
 .pedido-metodo { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--destaque); background: var(--superficie); color: var(--destaque-hover); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }

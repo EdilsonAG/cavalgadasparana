@@ -4,6 +4,20 @@ import type { Evento, MetodoPagamento, PedidoCriado } from '../types'
 
 const dinheiro = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
+// Máscaras só visuais: o campo mostra "(41) 99999-8888", o backend guarda só os números.
+function formatarTelefone(valor: string) {
+  const n = valor.replace(/\D/g, '').slice(0, 11)
+  if (n.length <= 2) return n ? `(${n}` : ''
+  if (n.length <= 6) return `(${n.slice(0, 2)}) ${n.slice(2)}`
+  if (n.length <= 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`
+  return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
+}
+
+function formatarCpf(valor: string) {
+  const n = valor.replace(/\D/g, '').slice(0, 11)
+  return n.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2')
+}
+
 type Props = { evento: Evento; aoFechar: () => void }
 
 export default function PopupPedido({ evento, aoFechar }: Props) {
@@ -115,21 +129,26 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
                 <h3>Seus dados</h3>
                 <p className="pedido-aviso">Ficam salvos no sistema: no dia, é só chegar e dizer seu nome ou o código do pedido.</p>
                 <div className="pedido-campos">
-                  <label>Nome completo <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em>
+                  <label>
+                    <span className="campo-titulo">Nome completo <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em></span>
                     <input required maxLength={120} autoComplete="name" placeholder="Como você se chama" value={dados.nome} onChange={(e) => campo('nome', e.target.value)} />
                   </label>
-                  <label>Telefone com DDD <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em>
-                    <input required type="tel" maxLength={20} autoComplete="tel" placeholder="(41) 99999-8888" value={dados.telefone} onChange={(e) => campo('telefone', e.target.value)} />
+                  <label>
+                    <span className="campo-titulo">Telefone com DDD <em className="etiqueta etiqueta-obrigatorio">Obrigatório</em></span>
+                    <input required type="tel" inputMode="numeric" maxLength={15} autoComplete="tel" placeholder="(41) 99999-8888" value={dados.telefone} onChange={(e) => campo('telefone', formatarTelefone(e.target.value))} />
                   </label>
                 </div>
                 <div className="pedido-campos pedido-opcionais">
-                  <label>CPF <em className="etiqueta">Opcional</em>
-                    <input inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={dados.cpf} onChange={(e) => campo('cpf', e.target.value)} />
+                  <label>
+                    <span className="campo-titulo">CPF <em className="etiqueta">Opcional</em></span>
+                    <input inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={dados.cpf} onChange={(e) => campo('cpf', formatarCpf(e.target.value))} />
                   </label>
-                  <label>E-mail <em className="etiqueta">Opcional</em>
+                  <label>
+                    <span className="campo-titulo">E-mail <em className="etiqueta">Opcional</em></span>
                     <input type="email" maxLength={150} autoComplete="email" placeholder="voce@email.com" value={dados.email} onChange={(e) => campo('email', e.target.value)} />
                   </label>
-                  <label className="pedido-largo">Endereço <em className="etiqueta">Opcional</em>
+                  <label className="pedido-largo">
+                    <span className="campo-titulo">Endereço <em className="etiqueta">Opcional</em></span>
                     <input maxLength={250} autoComplete="street-address" placeholder="Rua, número, cidade" value={dados.endereco} onChange={(e) => campo('endereco', e.target.value)} />
                   </label>
                 </div>
