@@ -296,7 +296,15 @@ p { margin: 0; }
 .pedido-largo { grid-column: 1 / -1; }
 .pedido-campos input { font: inherit; font-size: 0.9375rem; color: var(--texto); background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; padding: 11px 14px; min-width: 0; width: 100%; box-sizing: border-box; }
 .pedido-campos input:focus { outline: none; border-color: var(--destaque); }
-.pedido-metodo { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; }
+.pedido-metodos { display: flex; flex-wrap: wrap; gap: 10px; }
+.pedido-metodo { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--destaque); background: var(--superficie); color: var(--destaque-hover); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
+.pedido-metodo:hover { background: var(--fundo-alt); }
+.pedido-metodo:active { transform: scale(0.95); }
+.pedido-metodo.marcado { background: var(--destaque); color: #fff; animation: pedido-pop 0.35s ease-out; }
+.pedido-metodo-marca { width: 0; overflow: hidden; opacity: 0; transition: width 0.2s, opacity 0.2s; }
+.pedido-metodo.marcado .pedido-metodo-marca { width: 1em; opacity: 1; }
+@keyframes pedido-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pedido-metodo.marcado { animation: none; } }
 .pedido-erro { color: #a83232; margin: 0; font-weight: 500; }
 .pedido-rodape { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--borda); }
 .pedido-total { display: grid; font-size: 0.8125rem; color: var(--texto-suave); }

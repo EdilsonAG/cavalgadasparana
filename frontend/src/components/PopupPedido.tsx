@@ -19,7 +19,7 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
   useEffect(() => {
     listarMetodos()
-      .then((lista) => { setMetodos(lista); setMetodo(lista[0]?.codigo ?? '') })
+      .then(setMetodos)
       .catch(() => setErro('Não foi possível carregar as formas de pagamento.'))
   }, [])
 
@@ -135,12 +135,21 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
               <section>
                 <h3>Pagamento</h3>
-                {metodos.map((m) => (
-                  <label className="pedido-metodo" key={m.codigo}>
-                    <input type="radio" name="metodo" checked={metodo === m.codigo} onChange={() => setMetodo(m.codigo)} />
-                    {m.nome}
-                  </label>
-                ))}
+                <div className="pedido-metodos">
+                  {metodos.map((m) => (
+                    <button
+                      key={m.codigo}
+                      type="button"
+                      aria-pressed={metodo === m.codigo}
+                      className={metodo === m.codigo ? 'pedido-metodo marcado' : 'pedido-metodo'}
+                      onClick={() => setMetodo(metodo === m.codigo ? '' : m.codigo)}
+                    >
+                      <span className="pedido-metodo-marca" aria-hidden="true">✓</span>
+                      {m.nome}
+                    </button>
+                  ))}
+                </div>
+                {!metodo && <p className="pedido-aviso">Escolha uma forma de pagamento.</p>}
               </section>
 
               {erro && <p className="pedido-erro">{erro}</p>}
