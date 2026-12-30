@@ -34,6 +34,9 @@ services:
       - traefik.docker.network=jarvis
       - traefik.http.routers.cavalgadasparana-api.rule=(Host(`${SITE_HOST:-cavalgadasparana.jarvis.localhost}`) || Host(`${ADM_HOST:-adm.cavalgadasparana.jarvis.localhost}`)) && PathPrefix(`/api`)
       - traefik.http.services.cavalgadasparana-api.loadbalancer.server.port=8080
+      # O sitemap também é do backend (lista os eventos do banco).
+      - traefik.http.routers.cavalgadasparana-sitemap.rule=Host(`${SITE_HOST:-cavalgadasparana.jarvis.localhost}`) && Path(`/sitemap.xml`)
+      - traefik.http.routers.cavalgadasparana-sitemap.service=cavalgadasparana-api
     networks: [jarvis]
 
   frontend:
