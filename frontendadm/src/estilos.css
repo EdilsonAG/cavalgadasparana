@@ -190,7 +190,8 @@ main { padding: 48px 48px 80px; max-width: 1200px; width: 100%; }
 .painel input:focus, .painel textarea:focus, .painel select:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 20%, transparent); }
 .painel textarea { resize: vertical; }
 .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tres-colunas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+/* start: o botão "Entrada grátis" deixa o Preço mais alto; sem isso Vagas e Status esticariam junto. */
+.tres-colunas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: start; }
 
 /* Envio de foto */
 .foto-envio { border: 2px dashed var(--borda); border-radius: 16px; background: var(--fundo); aspect-ratio: 16 / 9; display: grid; place-items: center; cursor: pointer; overflow: hidden; transition: border-color 0.15s, background 0.15s; text-align: center; }
