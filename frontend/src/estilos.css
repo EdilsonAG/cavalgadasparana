@@ -329,6 +329,9 @@ p { margin: 0; }
 .pedido-pronto p { margin: 0; }
 .pedido-codigo { font-size: 2rem; font-weight: 800; letter-spacing: 0.2em; padding: 12px 24px; background: var(--fundo-alt); border-radius: 16px; }
 .pedido-pronto .botao { width: 100%; text-align: center; }
+.pedido-salvo { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 16px; border: 2px solid var(--verde); border-radius: 16px; }
+.pedido-salvo > span { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: var(--superficie); font-size: 1.5rem; }
+.pedido-salvo strong { font-size: 1.25rem; color: var(--verde); }
 
 /* Tablet e desktop: cartão centralizado */
 @media (min-width: 600px) {

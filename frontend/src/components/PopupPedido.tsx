@@ -31,6 +31,18 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
   const [erro, setErro] = useState('')
   const [criado, setCriado] = useState<PedidoCriado | null>(null)
 
+  const [copiado, setCopiado] = useState(false)
+
+  async function copiar(codigo: string) {
+    try {
+      await navigator.clipboard.writeText(codigo)
+      setCopiado(true)
+    } catch {
+      // Sem HTTPS o navegador bloqueia a cópia automática.
+      window.prompt('Copie o seu código:', codigo)
+    }
+  }
+
   useEffect(() => {
     listarMetodos()
       .then(setMetodos)
@@ -87,8 +99,16 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
         {criado ? (
           <div className="pedido-corpo pedido-pronto">
-            <p>Seu pedido está <strong>salvo no sistema</strong>. No dia, é só chegar e informar o código ou o seu nome.</p>
+            <div className="pedido-salvo" role="status">
+              <span aria-hidden="true">✓</span>
+              <strong>Seu código está salvo no sistema</strong>
+              <p>Pode fechar esta tela sem preocupação. Se esquecer o código, no dia é só dizer o seu nome.</p>
+            </div>
+            <p>Seu código do pedido:</p>
             <div className="pedido-codigo">{criado.codigo}</div>
+            <button type="button" className="botao botao-borda" onClick={() => copiar(criado.codigo)}>
+              {copiado ? '✓ Código copiado' : 'Copiar código'}
+            </button>
             <p className="pedido-total-linha">Total: <strong>{dinheiro(criado.total)}</strong></p>
             {criado.pagamento.tipo === 'ABRIR_LINK' && (
               <a className="botao botao-laranja" href={criado.pagamento.url} target="_blank" rel="noreferrer">
