@@ -29,7 +29,7 @@ public class PagamentoPix implements MetodoDePagamento {
 
 	// TODO: ligar quando as duas APIs estiverem integradas.
 	@Override
-	public boolean ativo() { return false; }
+	public boolean ativo() { return true; }
 
 	@Override
 	public ResultadoPagamento iniciar(Pedido pedido, Evento evento) {
