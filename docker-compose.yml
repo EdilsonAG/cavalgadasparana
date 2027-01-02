@@ -24,6 +24,7 @@ services:
       BANCO_SENHA: ${BANCO_SENHA}
       PASTA_FOTOS: /dados/fotos
       ABACATEPAY_TOKEN: ${ABACATEPAY_TOKEN:-}
+      ABACATEPAY_WEBHOOK_SECRET: ${ABACATEPAY_WEBHOOK_SECRET:-}
       KEYCLOAK_ISSUER: ${KEYCLOAK_URL:-http://auth.jarvis.localhost}/realms/cavalgadas
       KEYCLOAK_CHAVES: ${KEYCLOAK_URL_INTERNA:-http://keycloak:8080}/realms/cavalgadas/protocol/openid-connect/certs
     depends_on: [db]

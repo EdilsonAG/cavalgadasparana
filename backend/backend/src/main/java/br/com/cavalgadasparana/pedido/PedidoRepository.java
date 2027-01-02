@@ -12,6 +12,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	boolean existsByCodigo(String codigo);
 
+	java.util.Optional<Pedido> findByCodigo(String codigo);
+
 	// Ingressos já pedidos (pedido cancelado libera a vaga).
 	@Query("select coalesce(sum(p.ingressos), 0) from Pedido p where p.eventoId = :eventoId and p.status <> br.com.cavalgadasparana.pedido.Pedido.Status.CANCELADO")
 	long ingressosVendidos(Long eventoId);
