@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { criarPedido, listarMetodos } from '../services/api'
+import { buscarStatusPedido, criarPedido, listarMetodos } from '../services/api'
 import type { Evento, MetodoPagamento, PedidoCriado } from '../types'
 
 const dinheiro = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -51,6 +51,19 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
       .then(setMetodos)
       .catch(() => setErro('Não foi possível carregar as formas de pagamento.'))
   }, [])
+
+  const [pago, setPago] = useState(false)
+
+  // Com o Pix na tela, pergunta a cada 3 segundos se o pagamento já chegou.
+  useEffect(() => {
+    if (criado?.pagamento.tipo !== 'PIX' || pago) return
+    const relogio = setInterval(() => {
+      buscarStatusPedido(criado.codigo)
+        .then((status) => { if (status === 'PAGO') setPago(true) })
+        .catch(() => {}) // falhou agora: tenta de novo na próxima
+    }, 3000)
+    return () => clearInterval(relogio)
+  }, [criado, pago])
 
   // Esc fecha o popup.
   useEffect(() => {
@@ -104,9 +117,9 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
           <div className="pedido-corpo pedido-pronto">
             <div className="pedido-salvo" role="status">
               <span aria-hidden="true">✓</span>
-              <strong>Seu código está salvo no sistema</strong>
+              <strong>{pago ? 'Pagamento confirmado!' : 'Seu código está salvo no sistema'}</strong>
               <p>
-                {criado.pagamento.tipo === 'PIX'
+                {criado.pagamento.tipo === 'PIX' && !pago
                   ? 'Pague o Pix abaixo antes de fechar esta tela.'
                   : 'Pode fechar esta tela sem preocupação.'}
                 {' '}Se esquecer o código, no dia é só dizer o seu nome.
@@ -123,7 +136,7 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
                 Continuar no WhatsApp
               </a>
             )}
-            {criado.pagamento.tipo === 'PIX' && (
+            {criado.pagamento.tipo === 'PIX' && !pago && (
               <>
                 <img src={criado.pagamento.url} alt="QR Code do Pix" width={228} height={228} />
                 <p>O Pix vale por 30 minutos.</p>

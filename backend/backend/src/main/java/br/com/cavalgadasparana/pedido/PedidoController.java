@@ -43,6 +43,12 @@ public class PedidoController {
 		return pedidoService.metodosAtivos().stream().map(m -> new MetodoResposta(m.codigo(), m.nome())).toList();
 	}
 
+	// O site consulta enquanto o Pix não é pago. Devolve só o status, nenhum dado de quem comprou.
+	@GetMapping("/api/pedidos/{codigo}/status")
+	public Map<String, Pedido.Status> status(@PathVariable String codigo) {
+		return Map.of("status", pedidoService.status(codigo));
+	}
+
 	@PostMapping("/api/eventos/{id}/pedidos")
 	@ResponseStatus(HttpStatus.CREATED)
 	public PedidoCriado criar(@PathVariable Long id, @Valid @RequestBody PedidoDados dados) {

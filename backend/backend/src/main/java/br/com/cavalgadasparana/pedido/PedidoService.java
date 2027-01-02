@@ -48,6 +48,12 @@ public class PedidoService {
 		return vendidos;
 	}
 
+	public Pedido.Status status(String codigo) {
+		return pedidoRepository.findByCodigo(codigo)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado."))
+				.getStatus();
+	}
+
 	public record Criado(Pedido pedido, ResultadoPagamento pagamento) {
 	}
 

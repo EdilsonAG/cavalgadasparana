@@ -48,6 +48,12 @@ export async function criarPedido(eventoId: number, dados: PedidoDados): Promise
   return resposta.json()
 }
 
+export async function buscarStatusPedido(codigo: string): Promise<string> {
+  const resposta = await fetch(`/api/pedidos/${codigo}/status`)
+  if (!resposta.ok) throw new Error()
+  return (await resposta.json()).status
+}
+
 export async function buscarEvento(id: string): Promise<Evento> {
   const resposta = await fetch(`/api/eventos/${id}`)
   if (resposta.status === 404) throw new Error('Cavalgada não encontrada.')
