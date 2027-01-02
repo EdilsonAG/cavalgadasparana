@@ -33,13 +33,15 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
 
   const [copiado, setCopiado] = useState(false)
 
-  async function copiar(codigo: string) {
+  const [pixCopiado, setPixCopiado] = useState(false)
+
+  async function copiar(codigo: string, marcarCopiado: (copiado: boolean) => void) {
     try {
       await navigator.clipboard.writeText(codigo)
-      setCopiado(true)
+      marcarCopiado(true)
     } catch {
       // Sem HTTPS o navegador bloqueia a cópia automática.
-      window.prompt('Copie o seu código:', codigo)
+      window.prompt('Copie o código:', codigo)
     }
   }
 
@@ -102,11 +104,16 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
             <div className="pedido-salvo" role="status">
               <span aria-hidden="true">✓</span>
               <strong>Seu código está salvo no sistema</strong>
-              <p>Pode fechar esta tela sem preocupação. Se esquecer o código, no dia é só dizer o seu nome.</p>
+              <p>
+                {criado.pagamento.tipo === 'PIX'
+                  ? 'Pague o Pix abaixo antes de fechar esta tela.'
+                  : 'Pode fechar esta tela sem preocupação.'}
+                {' '}Se esquecer o código, no dia é só dizer o seu nome.
+              </p>
             </div>
             <p>Seu código do pedido:</p>
             <div className="pedido-codigo">{criado.codigo}</div>
-            <button type="button" className="botao botao-borda" onClick={() => copiar(criado.codigo)}>
+            <button type="button" className="botao botao-borda" onClick={() => copiar(criado.codigo, setCopiado)}>
               {copiado ? '✓ Código copiado' : 'Copiar código'}
             </button>
             <p className="pedido-total-linha">Total: <strong>{dinheiro(criado.total)}</strong></p>
@@ -114,6 +121,20 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
               <a className="botao botao-laranja" href={criado.pagamento.url} target="_blank" rel="noreferrer">
                 Continuar no WhatsApp
               </a>
+            )}
+            {criado.pagamento.tipo === 'PIX' && (
+              <>
+                <img src={criado.pagamento.url} alt="QR Code do Pix" width={228} height={228} />
+                <p>O Pix vale por 30 minutos.</p>
+                <button
+                  type="button"
+                  className="botao botao-laranja"
+                  onClick={() => copiar(criado.pagamento.copiaECola!, setPixCopiado)}
+                >
+                  {pixCopiado ? '✓ Pix copiado' : 'Copiar Pix copia e cola'}
+                </button>
+                <small>ID do Pix: {criado.pagamento.id}</small>
+              </>
             )}
             <button type="button" className="botao" onClick={aoFechar}>Fechar</button>
           </div>

@@ -51,5 +51,5 @@ export type PedidoDados = {
 export type PedidoCriado = {
   codigo: string
   total: number
-  pagamento: { tipo: string; url: string }
+  pagamento: { tipo: string; url: string; copiaECola: string | null; id: string | null }
 }

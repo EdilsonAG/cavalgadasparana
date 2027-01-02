@@ -19,7 +19,7 @@ public class PixAbacatePay {
 
 	// Só os campos da resposta que usamos.
 	record Resposta(Cobranca data) {}
-	record Cobranca(String brCode, String brCodeBase64) {}
+	record Cobranca(String id, String brCode,String brCodeBase64) {}
 
 	public PixAbacatePay(@Value("${abacatepay.token}") String token) {
 		// Com tempo limite: o pedido trava o evento enquanto espera a resposta.
@@ -38,12 +38,12 @@ public class PixAbacatePay {
 				"method", "PIX",
 				"data", Map.of(
 						"amount", pedido.getTotal().movePointRight(2).intValueExact(), // em centavos
-						"expiresIn", 3600, // segundos
+						"expiresIn", 1800, // 30 minutos, em segundos
 						"description", "Pedido " + pedido.getCodigo(),
 						"externalId", pedido.getCodigo()));
 		try {
 			Resposta resposta = api.post().uri("/transparents/create").body(corpo).retrieve().body(Resposta.class);
-			return ResultadoPagamento.pix(resposta.data().brCodeBase64(), resposta.data().brCode());
+			return ResultadoPagamento.pix(resposta.data().brCodeBase64(), resposta.data().brCode(), resposta.data().id());
 		} catch (RestClientException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível gerar o Pix. Tente de novo.", e);
 		}
