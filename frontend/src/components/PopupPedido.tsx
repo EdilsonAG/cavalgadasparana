@@ -34,6 +34,7 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
   const [copiado, setCopiado] = useState(false)
 
   const [pixCopiado, setPixCopiado] = useState(false)
+  const [idCopiado, setIdCopiado] = useState(false)
 
   async function copiar(codigo: string, marcarCopiado: (copiado: boolean) => void) {
     try {
@@ -134,6 +135,9 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
                   {pixCopiado ? '✓ Pix copiado' : 'Copiar Pix copia e cola'}
                 </button>
                 <small>ID do Pix: {criado.pagamento.id}</small>
+                <button type="button" className="botao botao-borda" onClick={() => copiar(criado.pagamento.id!, setIdCopiado)}>
+                  {idCopiado ? '✓ ID copiado' : 'Copiar ID'}
+                </button>
               </>
             )}
             <button type="button" className="botao" onClick={aoFechar}>Fechar</button>
