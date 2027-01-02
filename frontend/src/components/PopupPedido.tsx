@@ -102,8 +102,12 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
             <div className="pedido-corpo">
               <section>
                 <h3>Ingressos</h3>
-                <div className="pedido-linha">
-                  <span>{evento.titulo}<small>{evento.preco === 0 ? 'Entrada grátis' : dinheiro(evento.preco)} por pessoa</small></span>
+                <div className="pedido-linha marcado">
+                  <span>
+                    <strong>{evento.titulo}</strong>
+                    {evento.descricaoIngresso && <small>{evento.descricaoIngresso}</small>}
+                    <b>{evento.preco === 0 ? 'Entrada grátis' : dinheiro(evento.preco)} por pessoa</b>
+                  </span>
                   <Quantidade valor={ingressos} minimo={1} maximo={Math.min(evento.vagas, 50)} aoMudar={setIngressos} />
                 </div>
               </section>
@@ -112,8 +116,12 @@ export default function PopupPedido({ evento, aoFechar }: Props) {
                 <section>
                   <h3>Adicionais</h3>
                   {adicionais.map((a) => (
-                    <div className="pedido-linha" key={a.id}>
-                      <span>{a.nome}<small>{a.restantes === 0 ? 'Esgotado' : dinheiro(a.preco)}</small></span>
+                    <div className={quantidades[a.id] ? 'pedido-linha marcado' : 'pedido-linha'} key={a.id}>
+                      <span>
+                        <strong>{a.nome}</strong>
+                        {a.descricao && <small>{a.descricao}</small>}
+                        <b>{a.restantes === 0 ? 'Esgotado' : dinheiro(a.preco)}</b>
+                      </span>
                       <Quantidade
                         valor={quantidades[a.id] ?? 0}
                         minimo={0}

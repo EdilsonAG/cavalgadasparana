@@ -12,5 +12,6 @@ public record AdicionalDados(
 		Long id,
 		@NotBlank @Size(max = 80) String nome,
 		@NotNull @PositiveOrZero BigDecimal preco,
-		@Positive Integer limite) {
+		@Positive Integer limite,
+		@Size(max = 300) String descricao) {
 }

@@ -175,7 +175,7 @@ export default function Evento() {
                 <ul>
                   {adicionais.map((a) => (
                     <li key={a.id}>
-                      <span>{a.nome}</span>
+                      <span>{a.nome}{a.descricao && <small>{a.descricao}</small>}</span>
                       <strong>{a.restantes === 0 ? 'Esgotado' : a.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>
                     </li>
                   ))}

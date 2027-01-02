@@ -19,7 +19,8 @@ public record EventoResposta(
 		String imagemUrl,
 		Evento.Status status,
 		List<String> fotos,
-		List<AdicionalResposta> adicionais) {
+		List<AdicionalResposta> adicionais,
+		String descricaoIngresso) {
 
 	// Sem as quantidades já vendidas (listas e adm): "restantes" fica igual ao limite.
 	public EventoResposta(Evento e) {
@@ -30,6 +31,7 @@ public record EventoResposta(
 	public EventoResposta(Evento e, Map<Long, Long> vendidos) {
 		this(e.getId(), e.getTitulo(), e.getDescricao(), e.getData(), e.getHorario(), e.getLocal(),
 				e.getCidade(), e.getPreco(), e.getVagas(), e.getImagemUrl(), e.getStatus(), List.copyOf(e.getFotos()),
-				e.getAdicionais().stream().map(a -> new AdicionalResposta(a, a.getId() == null ? 0L : vendidos.getOrDefault(a.getId(), 0L))).toList());
+				e.getAdicionais().stream().map(a -> new AdicionalResposta(a, a.getId() == null ? 0L : vendidos.getOrDefault(a.getId(), 0L))).toList(),
+				e.getDescricaoIngresso());
 	}
 }

@@ -4,7 +4,7 @@ import type { Adicional, Evento, EventoDados, StatusEvento } from '../tipos'
 
 const vazio: EventoDados = {
   titulo: '', descricao: '', data: '', horario: '07:00', local: '', cidade: '',
-  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO', fotos: [], adicionais: [],
+  preco: 0, vagas: 20, imagemUrl: '', status: 'ABERTO', fotos: [], adicionais: [], descricaoIngresso: '',
 }
 
 const nomeStatus: Record<StatusEvento, string> = { ABERTO: 'Aberto', ESGOTADO: 'Esgotado', ENCERRADO: 'Encerrado' }
@@ -351,6 +351,9 @@ export default function Eventos({ aoMudar }: Props) {
                   </select>
                 </label>
               </div>
+              <label>O que está incluso no ingresso (opcional)
+                <textarea rows={2} maxLength={300} placeholder="Ex.: Passeio guiado e café da manhã" value={editando.dados.descricaoIngresso ?? ''} onChange={(e) => campo('descricaoIngresso', e.target.value)} />
+              </label>
               <div>
                 <span className="rotulo">Adicionais <small>(almoço, bebida... — sem itens, o site não mostra nada)</small></span>
                 {editando.dados.adicionais.length > 0 && (
@@ -359,11 +362,14 @@ export default function Eventos({ aoMudar }: Props) {
                   </div>
                 )}
                 {editando.dados.adicionais.map((a, i) => (
-                  <div className="adicional-linha" key={a.id ?? `novo-${i}`}>
+                  <div className="adicional-item" key={a.id ?? `novo-${i}`}>
+                  <div className="adicional-linha">
                     <input required maxLength={80} placeholder="Ex.: Almoço" aria-label="Nome do adicional" value={a.nome} onChange={(e) => mudarAdicional(i, { nome: e.target.value })} />
                     <input type="number" min={0} step="0.01" placeholder="0" aria-label="Valor" value={a.preco || ''} onChange={(e) => mudarAdicional(i, { preco: Number(e.target.value) })} />
                     <input type="number" min={1} step={1} placeholder="Sem limite" aria-label="Limite de quantidade" value={a.limite ?? ''} onChange={(e) => mudarAdicional(i, { limite: e.target.value === '' ? null : Number(e.target.value) })} />
                     <button type="button" className="adicional-remover" aria-label="Remover adicional" onClick={() => campo('adicionais', editando.dados.adicionais.filter((_, j) => j !== i))}>×</button>
+                  </div>
+                  <textarea rows={2} maxLength={300} placeholder="Descrição (opcional). Ex.: arroz, feijão, batata e carne" aria-label="Descrição do adicional" value={a.descricao ?? ''} onChange={(e) => mudarAdicional(i, { descricao: e.target.value })} />
                   </div>
                 ))}
                 <button type="button" className="link adicional-novo" disabled={editando.dados.adicionais.length >= 30} onClick={() => campo('adicionais', [...editando.dados.adicionais, { nome: '', preco: 0, limite: null }])}>

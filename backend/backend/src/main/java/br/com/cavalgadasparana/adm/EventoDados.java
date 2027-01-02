@@ -25,5 +25,6 @@ public record EventoDados(
 		@Size(max = 300) String imagemUrl,
 		@NotNull Evento.Status status,
 		@Size(max = 20) List<@Size(max = 300) String> fotos,
-		@Valid @Size(max = 30) List<AdicionalDados> adicionais) {
+		@Valid @Size(max = 30) List<AdicionalDados> adicionais,
+		@Size(max = 300) String descricaoIngresso) {
 }

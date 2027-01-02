@@ -23,10 +23,12 @@ export type Evento = {
   status: StatusEvento
   fotos?: string[] // galeria do carrossel, além da foto de capa
   adicionais?: Adicional[] // almoço, bebida...; vazio = não mostra nada
+  descricaoIngresso?: string | null
 }
 
 export type Adicional = {
   id: number
+  descricao?: string | null
   nome: string
   preco: number
   limite: number | null

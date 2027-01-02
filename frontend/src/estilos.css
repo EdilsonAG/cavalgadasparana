@@ -287,8 +287,12 @@ p { margin: 0; }
 .pedido-corpo { padding: 16px; flex: 1; overflow-y: auto; scrollbar-width: none; display: grid; gap: 24px; align-content: start; }
 .pedido-corpo::-webkit-scrollbar { display: none; }
 .pedido-corpo h3 { font-size: 1rem; margin: 0 0 8px; }
-.pedido-linha { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
-.pedido-linha small { display: block; color: var(--texto-suave); font-size: 0.8125rem; }
+.pedido-linha { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--borda); border-radius: 14px; background: var(--fundo); }
+.pedido-linha.marcado { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque); }
+.pedido-linha > span { min-width: 0; overflow-wrap: anywhere; }
+.pedido-linha strong, .pedido-linha b { display: block; }
+.pedido-linha b { color: var(--destaque-hover); margin-top: 4px; }
+.pedido-linha small, .evento-adicionais small { display: block; color: var(--texto-suave); font-size: 0.8125rem; white-space: pre-line; }
 .pedido-quantidade { display: flex; align-items: center; gap: 12px; }
 .pedido-quantidade button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--borda); background: var(--superficie); font-size: 1.125rem; line-height: 1; cursor: pointer; color: var(--texto); }
 .pedido-quantidade button:disabled { color: var(--borda); cursor: default; }

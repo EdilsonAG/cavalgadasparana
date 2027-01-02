@@ -42,6 +42,7 @@ public class Evento {
 	private BigDecimal preco;
 	private Integer vagas;
 	private String imagemUrl;
+	private String descricaoIngresso;
 	private Integer ordem;
 
 	@Enumerated(EnumType.STRING)
@@ -67,7 +68,7 @@ public class Evento {
 		List<Adicional> novos = new ArrayList<>();
 		for (AdicionalDados d : dados == null ? List.<AdicionalDados>of() : dados) {
 			Adicional adicional = d.id() != null && existentes.containsKey(d.id()) ? existentes.get(d.id()) : new Adicional();
-			adicional.preencher(d.nome(), d.preco(), d.limite());
+			adicional.preencher(d.nome(), d.preco(), d.limite(), d.descricao());
 			novos.add(adicional);
 		}
 		adicionais.clear();
@@ -75,7 +76,9 @@ public class Evento {
 	}
 
 	public void preencher(String titulo, String descricao, LocalDate data, LocalTime horario, String local,
-			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status, List<String> fotos) {
+			String cidade, BigDecimal preco, Integer vagas, String imagemUrl, Status status, List<String> fotos,
+			String descricaoIngresso) {
+		this.descricaoIngresso = (descricaoIngresso == null || descricaoIngresso.isBlank()) ? null : descricaoIngresso.trim();
 		this.fotos.clear();
 		if (fotos != null) {
 			fotos.stream().filter(f -> f != null && !f.isBlank()).map(String::trim).forEach(this.fotos::add);
@@ -103,11 +106,13 @@ public class Evento {
 		campos.put("cidade", cidade);
 		campos.put("preço", String.valueOf(preco));
 		campos.put("vagas", String.valueOf(vagas));
+		campos.put("descrição do ingresso", String.valueOf(descricaoIngresso));
 		campos.put("foto", String.valueOf(imagemUrl));
 		campos.put("status", String.valueOf(status));
 		campos.put("galeria", fotos.size() + " fotos: " + String.join(", ", fotos));
 		campos.put("adicionais", adicionais.stream().map(a -> a.getNome() + " R$ " + a.getPreco()
-				+ (a.getLimite() == null ? "" : " (limite " + a.getLimite() + ")")).collect(Collectors.joining(", ")));
+				+ (a.getLimite() == null ? "" : " (limite " + a.getLimite() + ")")
+				+ (a.getDescricao() == null ? "" : " - " + a.getDescricao())).collect(Collectors.joining(", ")));
 		return campos;
 	}
 
@@ -123,6 +128,7 @@ public class Evento {
 	public BigDecimal getPreco() { return preco; }
 	public Integer getVagas() { return vagas; }
 	public String getImagemUrl() { return imagemUrl; }
+	public String getDescricaoIngresso() { return descricaoIngresso; }
 	public Status getStatus() { return status; }
 	public List<String> getFotos() { return fotos; }
 	public List<Adicional> getAdicionais() { return adicionais; }

@@ -127,7 +127,7 @@ public class AdmController {
 
 	private void preencher(Evento evento, EventoDados d) {
 		evento.preencher(d.titulo(), d.descricao(), d.data(), d.horario(), d.local(), d.cidade(), d.preco(),
-				d.vagas(), d.imagemUrl(), d.status(), d.fotos());
+				d.vagas(), d.imagemUrl(), d.status(), d.fotos(), d.descricaoIngresso());
 		evento.definirAdicionais(d.adicionais());
 	}
 

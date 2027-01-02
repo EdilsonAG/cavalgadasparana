@@ -19,10 +19,12 @@ public class Adicional {
 	private String nome;
 	private BigDecimal preco;
 	private Integer limite;
+	private String descricao;
 
 	protected Adicional() {}
 
-	public void preencher(String nome, BigDecimal preco, Integer limite) {
+	public void preencher(String nome, BigDecimal preco, Integer limite, String descricao) {
+		this.descricao = (descricao == null || descricao.isBlank()) ? null : descricao.trim();
 		this.nome = nome.trim();
 		this.preco = preco.setScale(2, RoundingMode.HALF_UP);
 		this.limite = limite;
@@ -32,4 +34,5 @@ public class Adicional {
 	public String getNome() { return nome; }
 	public BigDecimal getPreco() { return preco; }
 	public Integer getLimite() { return limite; }
+	public String getDescricao() { return descricao; }
 }
