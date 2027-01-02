@@ -12,9 +12,9 @@ function formatarCpf(cpf: string) {
   return cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
 }
 
-type Props = { aoMudar: (mensagem: string) => void }
+type Props = { admin: boolean; aoMudar: (mensagem: string) => void }
 
-export default function Pedidos({ aoMudar }: Props) {
+export default function Pedidos({ admin, aoMudar }: Props) {
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -95,8 +95,10 @@ export default function Pedidos({ aoMudar }: Props) {
                 <span className="pedido-codigo-adm">{p.codigo}</span>
                 <span className="suave"> · {p.eventoTitulo}</span>
               </div>
-              <select value={p.status} onChange={(e) => mudarStatus(p, e.target.value as StatusPedido)}>
-                {(Object.keys(nomeStatus) as StatusPedido[]).map((s) => <option key={s} value={s}>{nomeStatus[s]}</option>)}
+              <select value={p.status} disabled={!admin && p.status === 'CANCELADO'} onChange={(e) => mudarStatus(p, e.target.value as StatusPedido)}>
+                {(Object.keys(nomeStatus) as StatusPedido[])
+                  .filter((s) => admin || s !== 'CANCELADO' || p.status === 'CANCELADO')
+                  .map((s) => <option key={s} value={s}>{nomeStatus[s]}</option>)}
               </select>
             </header>
             <div className="pedido-grade">

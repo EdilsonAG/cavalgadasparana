@@ -4,6 +4,7 @@ import br.com.cavalgadasparana.evento.Evento;
 import br.com.cavalgadasparana.evento.EventoRepository;
 import br.com.cavalgadasparana.evento.EventoResposta;
 import br.com.cavalgadasparana.pedido.PedidoRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,8 +44,8 @@ public class AdmController {
 	}
 
 	@GetMapping("/eu")
-	public Map<String, String> quemSouEu(@AuthenticationPrincipal Jwt token) {
-		return Map.of("usuario", usuario(token));
+	public Map<String, Object> quemSouEu(@AuthenticationPrincipal Jwt token, HttpServletRequest requisicao) {
+		return Map.of("usuario", usuario(token), "admin", requisicao.isUserInRole("admin"));
 	}
 
 	// Todas as cavalgadas, inclusive as que já passaram, na ordem do carrossel.

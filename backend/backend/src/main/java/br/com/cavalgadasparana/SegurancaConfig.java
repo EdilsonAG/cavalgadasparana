@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,6 +22,9 @@ public class SegurancaConfig {
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(regras -> regras
+						// O atendente só consulta pedidos e muda o status. A ordem importa: a primeira regra que casa vale.
+						.requestMatchers(HttpMethod.GET, "/api/admin/eu", "/api/admin/pedidos").hasAnyRole("admin", "atendente")
+						.requestMatchers(HttpMethod.PUT, "/api/admin/pedidos/*/status").hasAnyRole("admin", "atendente")
 						.requestMatchers("/api/admin/**").hasRole("admin")
 						.anyRequest().permitAll())
 				.oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(conversorDeRoles())))

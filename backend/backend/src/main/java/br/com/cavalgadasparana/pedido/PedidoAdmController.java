@@ -4,6 +4,7 @@ import br.com.cavalgadasparana.adm.LogAlteracao;
 import br.com.cavalgadasparana.adm.LogAlteracaoRepository;
 import br.com.cavalgadasparana.evento.Evento;
 import br.com.cavalgadasparana.evento.EventoRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -64,10 +65,15 @@ public class PedidoAdmController {
 	@PutMapping("/{id}/status")
 	@Transactional
 	public PedidoResposta mudarStatus(@PathVariable Long id, @Valid @RequestBody StatusDados dados,
-			@AuthenticationPrincipal Jwt token) {
+			@AuthenticationPrincipal Jwt token, HttpServletRequest requisicao) {
 		Pedido pedido = pedidoRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado"));
 		Pedido.Status antes = pedido.getStatus();
+		// Só o admin cancela um pedido ou mexe em um que já foi cancelado.
+		if (!requisicao.isUserInRole("admin")
+				&& (antes == Pedido.Status.CANCELADO || dados.status() == Pedido.Status.CANCELADO)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Só o administrador pode cancelar pedidos.");
+		}
 		pedido.mudarStatus(dados.status());
 		String nome = token.getClaimAsString("preferred_username");
 		logRepository.save(new LogAlteracao(nome != null ? nome : token.getSubject(), "EDITOU", "pedido", pedido.getId(),
